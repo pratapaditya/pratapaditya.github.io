@@ -177,7 +177,7 @@ const appPreview = document.getElementById('appPreview');
 let photos = [];
 try { photos = JSON.parse(params.get('photos') || '[]'); } catch { photos = []; }
 if (!Array.isArray(photos)) photos = [];
-photos = photos.filter(Boolean).map(p => p.startsWith('http') ? p : `https://pratapaditya.github.io${p}`);
+photos = photos.filter(Boolean).map(p => p.startsWith('http') ? p : p.startsWith('/') ? p : `/${p}`);
 if (photos.length) {
   const heroImg = document.createElement('img');
   heroImg.src = photos[0];
