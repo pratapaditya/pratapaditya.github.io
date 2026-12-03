@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SECURE METERS | MDAS (Meter Data Acquisition System) Case Study &amp; Live Sample</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --brand-plum:#681347; --navy-slate:#273859; --periwinkle:#688ECC; --ice-blue:#93ACCF; --charcoal:#141215; --bg-tint:#F7F9FC; }
+        body { font-family:'Inter',sans-serif; background-color:#F7F9FC; color:#141215; }
+        .font-mono-num { font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums; }
+        .brand-card { background-color:#FFFFFF; border:1px solid rgba(147,172,207,0.48); box-shadow:0 1px 3px rgba(39,56,89,0.04); }
+        ::-webkit-scrollbar{width:5px;height:5px} ::-webkit-scrollbar-track{background:#F7F9FC} ::-webkit-scrollbar-thumb{background:#93ACCF;border-radius:3px} ::-webkit-scrollbar-thumb:hover{background:#688ECC}
+    </style>
+
+    <style id="theme-override">
+      html { color-scheme: dark; }
+      body.bg-\[\#F7F9FC\] { background-color: #000000 !important; }
+      body { color: #f5f5f5 !important; }
+      .bg-white, .brand-card { background-color: #111111 !important; }
+      .bg-\[\#F7F9FC\] { background-color: #1a1a1a !important; }
+      .brand-card { border-color: #333333 !important; box-shadow: 0 1px 3px rgba(0,0,0,.35) !important; }
+      [class*="bg-[#F7F9FC]"] { background-color: #1a1a1a !important; }
+      [class*="text-[#141215]"] { color: #f5f5f5 !important; }
+      [class*="text-[#273859]"] { color: #d4d4d4 !important; }
+      [class*="border-[#93ACCF]"] { border-color: #333333 !important; }
+      [class*="bg-[#93ACCF]"] { background-color: #333333 !important; }
+      [class*="text-[#93ACCF]"] { color: #d4d4d4 !important; }
+      [class*="bg-[#688ECC]"] { background-color: #737373 !important; }
+      [class*="border-[#688ECC]"] { border-color: #525252 !important; }
+      [class*="text-[#688ECC]"] { color: #525252 !important; }
+      [class*="bg-[#681347]"] { background-color: #525252 !important; }
+      [class*="text-[#681347]"] { color: #ffffff !important; }
+      [class*="border-[#681347]"] { border-color: #525252 !important; }
+      [class*="hover:bg-[#520f38]"]:hover { background-color: #525252 !important; filter: brightness(1.1); }
+      [class*="hover:bg-[#F7F9FC]"]:hover { background-color: #1a1a1a !important; }
+      .bg-blue-100 { background-color: rgba(59,130,246,.18) !important; color: #93c5fd !important; }
+      .text-blue-700, .text-blue-600 { color: #93c5fd !important; }
+      .bg-amber-100 { background-color: rgba(245,158,11,.18) !important; color: #fcd34d !important; }
+      .text-amber-800, .text-amber-900, .text-amber-600 { color: #fcd34d !important; }
+      .border-amber-300, .border-amber-200 { border-color: rgba(245,158,11,.35) !important; }
+      .bg-red-100 { background-color: rgba(239,68,68,.18) !important; color: #fca5a5 !important; }
+      .text-red-700, .text-red-600 { color: #fca5a5 !important; }
+      .border-red-200 { border-color: rgba(239,68,68,.35) !important; }
+      .text-white { color: #fff !important; }
+      thead[class*="bg-[#273859]"], thead { background-color: #1a1a1a !important; color: #f5f5f5 !important; }
+      footer.bg-white { background-color: #111111 !important; }
+      ::-webkit-scrollbar-track { background: #000000 !important; }
+      ::-webkit-scrollbar-thumb { background: #333333 !important; }
+      ::-webkit-scrollbar-thumb:hover { background: #525252 !important; }
+      select, option { background-color: #1a1a1a; color: #f5f5f5; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#F7F9FC] text-[#141215] select-none">
+    <header class="bg-white border-b border-[#93ACCF]/45 px-4 lg:px-6 py-2 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3.5">
+            <div class="flex items-center gap-2.5 pr-1">
+                <svg class="w-9 h-9 shrink-0" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Secure Meters Logo"><path d="M58 14C78 14 93 23 92 41C91.5 48.5 89.2 55.5 86.5 61.5C94.5 58.2 101.8 53.5 108 47.5C101 73.5 78.5 94 49 95.5C44.5 95.8 40 95.3 36 94.5C41.5 92.5 46.5 89.8 50.8 86.5C32.5 85.2 17.5 76.2 11 63.5C17.8 66.8 25.2 68.8 32.8 69.5C21.5 62.5 13.8 51.8 11.2 39.2C24.5 48.2 41.5 53.5 59.5 54.2C64.2 44.5 67.5 34.5 66.8 25.5C66.2 19.5 62.5 16 58 14Z" fill="#681347"/></svg>
+                <div class="leading-none"><div class="text-[17px] font-extrabold tracking-tight text-[#681347]">SECURE</div><div class="text-[9.5px] font-bold tracking-[0.22em] text-[#273859] uppercase mt-0.5">METERS</div></div>
+            </div>
+            <div class="h-7 w-px bg-[#93ACCF]/50 hidden sm:block"></div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-sm sm:text-base font-bold text-[#273859] tracking-tight">MDAS (Meter Data Acquisition System)</h1>
+                    <span id="liveStreamBadge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700"><span id="liveDot" class="w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping"></span><span id="liveStreamText">LIVE MDAS FEED (2.5s)</span></span>
+                </div>
+                <p class="text-[11px] text-[#273859]/75 hidden sm:block">Real-Time DCU Data Acquisition, Common Data Format &amp; Reporting Integration</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center bg-[#F7F9FC] border border-[#93ACCF]/60 rounded-lg px-2.5 py-1.5">
+                <label for="zoneSelect" class="text-[11px] text-[#273859]/75 mr-1.5 font-medium">Zone:</label>
+                <select id="zoneSelect" class="bg-transparent text-xs font-semibold text-[#273859] focus:outline-none cursor-pointer"><option value="nz— selected>DCU Group | North Zone-A</option><option value="cz">DCU Group | Central Zone-B</option><option value="sz">DCU Group | South Zone-C</option></select>
+            </div>
+            <button id="openCaseStudyModalBtn" class="bg-white hover:bg-[#F7F9FC] text-[#273859] border border-[#688ECC] text-xs font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer"><svg class="w-3.5 h-3.5 text-[#681347]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg><span>About Project</span></button>
+            <button id="toggleLiveBtn" class="bg-[#681347] hover:bg-[#520f38] text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                <svg id="pauseIcon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6 4a1 1 0 011 1v10a1 1 0 11-2 0V5a1 1 0 011-1zm7 0a1 1 0 011 1v10a1 1 0 11-2 0V5a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+                <svg id="playIcon" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" clip-rule="evenodd"/></svg>
+                <span id="toggleLiveLabel">Pause Live</span>
+            </button>
+        </div>
+    </header>
+    <div class="bg-white border-b border-[#93ACCF]/40 px-4 lg:px-6 py-1.5 flex items-center justify-between gap-3 shrink-0 overflow-x-auto">
+        <div class="flex items-center gap-2 shrink-0"><span class="text-[11px] font-bold uppercase tracking-wider text-[#273859]">MDAS DCU FEED:</span></div>
+        <div id="notificationFeed" class="flex items-center gap-2.5 flex-1 min-w-max"></div>
+    </div>
+    <main class="flex-1 p-3 lg:px-6 lg:py-3 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:overflow-hidden">
+        <div class="lg:col-span-8 flex flex-col gap-3 lg:overflow-hidden">
+            <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 shrink-0">
+                <div class="brand-card rounded-xl p-2.5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between"><span class="text-[10.5px] font-bold uppercase tracking-wider text-[#273859]">DCUs Online</span><span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-blue-100 text-blue-700">ONLINE</span></div>
+                    <div class="my-1 flex items-baseline gap-1.5"><span id="k1" class="text-xl lg:text-2xl font-extrabold font-mono-num text-[#141215]">1,248</span><span id="d1" class="text-[11px] font-mono-num font-bold text-[#681347] ml-auto">98.7%</span></div>
+                    <div class="flex items-center justify-between text-[10.5px] text-[#273859]/80 pt-1 border-t border-[#93ACCF]/30"><span>Offline DCUs</span><span id="f1" class="font-mono-num font-bold text-[#273859]">16</span></div>
+                </div>
+                <div class="brand-card rounded-xl p-2.5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between"><span class="text-[10.5px] font-bold uppercase tracking-wider text-[#273859]">Data Acquired</span><span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-blue-100 text-blue-700">STANDARDIZED</span></div>
+                    <div class="my-1 flex items-baseline gap-1.5"><span id="k2" class="text-xl lg:text-2xl font-extrabold font-mono-num text-[#141215]">8.4M</span><span class="text-[11px] font-bold text-[#273859]">records/day</span><span id="d2" class="text-[11px] font-mono-num font-bold text-[#681347] ml-auto">CDF</span></div>
+                    <div class="flex items-center justify-between text-[10.5px] text-[#273859]/80 pt-1 border-t border-[#93ACCF]/30"><span>Validation Pass</span><span id="f2" class="font-mono-num font-bold text-[#273859]">99.21%</span></div>
+                </div>
+                <div class="brand-card rounded-xl p-2.5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between"><span class="text-[10.5px] font-bold uppercase tracking-wider text-[#273859]">Pending Validation</span><span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-amber-100 text-amber-800">PENDING</span></div>
+                    <div class="my-1 flex items-baseline gap-1.5"><span id="k3" class="text-xl lg:text-2xl font-extrabold font-mono-num text-[#141215]">642</span><span class="text-[11px] font-bold text-[#273859]">records</span><span id="d3" class="text-[11px] font-mono-num font-bold text-[#681347] ml-auto">Queue</span></div>
+                    <div class="flex items-center justify-between text-[10.5px] text-[#273859]/80 pt-1 border-t border-[#93ACCF]/30"><span>Avg Process</span><span id="f3" class="font-mono-num font-bold text-[#273859]">4.2 min</span></div>
+                </div>
+                <div class="brand-card rounded-xl p-2.5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between"><span class="text-[10.5px] font-bold uppercase tracking-wider text-[#273859]">Reporting Ready</span><span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#681347]/10 text-[#681347]">97.8%</span></div>
+                    <div class="my-1 flex items-baseline gap-1.5"><span id="k4" class="text-xl lg:text-2xl font-extrabold font-mono-num text-[#141215]">₹ 3.64 Cr</span><span id="d4" class="text-[11px] font-mono-num font-bold text-[#681347] ml-auto">97.8%</span></div>
+                    <div class="flex items-center justify-between text-[10.5px] text-[#273859]/80 pt-1 border-t border-[#93ACCF]/30"><span>Integration</span><span id="f4" class="font-mono-num font-bold text-[#273859]">Seamless</span></div>
+                </div>
+            </section>
+            <section class="grid grid-cols-1 md:grid-cols-12 gap-3 lg:h-[43%] min-h-[215px] shrink-0">
+                <div class="md:col-span-7 brand-card rounded-xl p-3 flex flex-col min-h-0 overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 shrink-0">
+                        <div><h2 class="text-xs sm:text-sm font-bold text-[#273859]">Scheduled vs. Acquired Records &amp; DCU Health (%)</h2><p class="text-[10.5px] text-[#273859]/70">Real-time DCU acquisition across 16 consecutive intervals</p></div>
+                        <div class="flex items-center gap-3 text-[10.5px] font-medium text-[#273859]"><span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#688ECC] inline-block"></span>Records (k)</span><span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-[#681347] inline-block"></span>Health %</span></div>
+                    </div>
+                    <div class="relative flex-1 w-full min-h-[155px]"><canvas id="chart1"></canvas></div>
+                </div>
+                <div class="md:col-span-5 brand-card rounded-xl p-3 flex flex-col min-h-0 overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 shrink-0">
+                        <div><h2 class="text-xs sm:text-sm font-bold text-[#273859]">Validation Status by Zone (Thousands)</h2><p class="text-[10.5px] text-[#273859]/70">Validated vs. exception records per DCU group</p></div>
+                    </div>
+                    <div class="relative flex-1 w-full min-h-[155px]"><canvas id="chart2"></canvas></div>
+                </div>
+            </section>
+            <section class="flex-1 brand-card rounded-xl p-3 flex flex-col min-h-[175px]">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2 shrink-0">
+                    <div class="flex items-center gap-2"><h2 class="text-xs sm:text-sm font-bold text-[#273859]">Live DCU Acquisition &amp; Common Data Format Ledger</h2><span class="hidden sm:inline-block text-[10px] font-mono-num font-semibold px-2 py-0.5 rounded bg-[#F7F9FC] text-[#273859] border border-[#93ACCF]/50">CDF Standardized</span></div>
+                    <div class="flex items-center gap-1.5"><span class="text-[10.5px] text-[#273859]/75 font-mono-num">Filter:</span><select id="statusFilter" class="bg-[#F7F9FC] border border-[#93ACCF]/60 rounded px-2 py-0.5 text-[11px] font-semibold text-[#273859] focus:outline-none cursor-pointer"><option value="ALL">All Records</option><option value="ACTIVE">Active / Normal</option><option value="PENDING">Pending</option><option value="ALERT">Alert</option></select></div>
+                </div>
+                <div class="overflow-auto flex-1 rounded-lg border border-[#93ACCF]/40">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead class="bg-[#273859] text-white uppercase text-[10px] tracking-wider sticky top-0 z-10"><tr><th class="py-1.5 px-2.5">DCU ID</th><th class="py-1.5 px-2.5">Zone</th><th class="py-1.5 px-2.5">Meters</th><th class="py-1.5 px-2.5 text-right">Records</th><th class="py-1.5 px-2.5 text-right">Success (%)</th><th class="py-1.5 px-2.5 text-right">Latency (s)</th><th class="py-1.5 px-2.5 text-right">Value (₹)</th><th class="py-1.5 px-2.5 text-center">Status</th></tr></thead>
+                        <tbody id="dataTableBody" class="divide-y divide-[#93ACCF]/30 font-mono-num text-[#141215] bg-white"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+        <aside class="lg:col-span-4 brand-card rounded-xl p-3.5 flex flex-col justify-between lg:overflow-y-auto bg-white">
+            <div class="space-y-3">
+                <div class="border-b border-[#93ACCF]/40 pb-2.5">
+                    <div class="flex items-center justify-between gap-2 mb-1"><span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#681347] text-white">Project Case Study</span><span class="text-[11px] font-mono-num font-bold text-[#273859]">2011 – 2014</span></div>
+                    <h2 class="text-base font-extrabold text-[#273859] tracking-tight">MDAS (Meter Data Acquisition System)</h2>
+                    <p class="text-[11.5px] leading-relaxed text-[#141215]/85 mt-1">MDAS will perform real-time data acquisition from deployed DCUs. It will then organize this data within the database using a standardized Common Data format. This ensures efficient data management and facilitates seamless integration for analysis and reporting purposes.</p>
+                </div>
+                <div>
+                    <h3 class="text-[10.5px] font-bold uppercase tracking-wider text-[#681347] mb-1.5">Overview</h3>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="bg-[#F7F9FC] border border-[#93ACCF]/40 rounded-lg px-2.5 py-1.5"><span class="text-[10px] text-[#273859]/70 block">Year</span><span class="font-bold font-mono-num text-[#273859]">2011 – 2014</span></div>
+                        <div class="bg-[#F7F9FC] border border-[#93ACCF]/40 rounded-lg px-2.5 py-1.5"><span class="text-[10px] text-[#273859]/70 block">Type &amp; Category</span><span class="font-bold text-[#273859]">Utility • Web Project</span></div>
+                        <div class="bg-[#F7F9FC] border border-[#93ACCF]/40 rounded-lg px-2.5 py-1.5"><span class="text-[10px] text-[#273859]/70 block">Team Size</span><span class="font-bold font-mono-num text-[#273859]">30 Members</span></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1.5"><h3 class="text-[10.5px] font-bold uppercase tracking-wider text-[#681347]">Contribution &amp; Tech Stack</h3><span class="text-[10px] font-semibold text-[#273859]">UI Developer | Theme Designer | Template Developer | Common UI Error Debugger</span></div>
+                    <div class="flex flex-wrap gap-1.5"><span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#273859] text-white">ASP.NET</span><span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#688ECC]/20 text-[#273859] border border-[#688ECC]/40">HTML5</span><span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#688ECC]/20 text-[#273859] border border-[#688ECC]/40">CSS3</span><span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#688ECC]/20 text-[#273859] border border-[#688ECC]/40">JavaScript</span><span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#688ECC]/20 text-[#273859] border border-[#688ECC]/40">jQuery</span></div>
+                </div>
+                <div>
+                    <h3 class="text-[10.5px] font-bold uppercase tracking-wider text-[#681347] mb-1.5">Key Achievements</h3>
+                    <ul class="space-y-1.5 text-[11.5px] text-[#141215]">
+                        <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#681347] mt-1.5 shrink-0"></span><span>Designed a modern UI for the admin panel.</span></li>
+                        <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#681347] mt-1.5 shrink-0"></span><span>Implemented template repository for other backend developers.</span></li>
+                        <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#688ECC] mt-1.5 shrink-0"></span><span>Explored multiple libraries for UI enhancements.</span></li>
+                        <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#688ECC] mt-1.5 shrink-0"></span><span>Designed and managed themes.</span></li>
+                        <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#273859] mt-1.5 shrink-0"></span><span>Resolved common UI errors and provided training.</span></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-[10.5px] font-bold uppercase tracking-wider text-[#681347] mb-1.5">Core Learnings &amp; UX Methods</h3>
+                    <div class="flex flex-wrap gap-1.5"><span class="px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-[#F7F9FC] text-[#273859] border border-[#93ACCF]/60">Teamwork</span><span class="px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-[#F7F9FC] text-[#273859] border border-[#93ACCF]/60">Debugging</span><span class="px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-[#F7F9FC] text-[#273859] border border-[#93ACCF]/60">Work Performance</span><span class="px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-[#F7F9FC] text-[#273859] border border-[#93ACCF]/60">Task Management</span></div>
+                </div>
+            </div>
+        </aside>
+    </main>
+    <footer class="bg-white border-t border-[#93ACCF]/40 px-4 lg:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#273859]/75 shrink-0 mt-auto">
+        <div class="flex items-center gap-2"><span class="font-bold text-[#681347]">SECURE METERS</span><span class="text-[#93ACCF]">•</span><span>MDAS Meter Data Acquisition &amp; Integration Monitor</span></div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold text-amber-900 bg-amber-100 border border-amber-300 shadow-sm"><svg class="w-3.5 h-3.5 text-amber-600 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>Disclaimer: Dummy Project Screen • Simulated Telemetry Data</span>
+    </footer>
+    <div id="caseStudyModal" class="fixed inset-0 z-50 hidden bg-[#141215]/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+        <div class="bg-white border border-[#93ACCF] rounded-2xl max-w-2xl w-full p-5 shadow-xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between border-b border-[#93ACCF]/40 pb-3 mb-4">
+                <div><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#681347] text-white">Secure Meters • Utility • Web Project (2011 – 2014)</span><h2 class="text-lg font-extrabold text-[#273859] mt-1.5">MDAS — Meter Data Acquisition UX &amp; CDF Integration</h2></div>
+                <button id="closeCaseStudyModalBtn" class="text-[#273859] hover:text-[#681347] p-1 rounded-lg cursor-pointer" aria-label="Close modal"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
+            </div>
+            <div class="space-y-4 text-xs text-[#141215]">
+                <div class="bg-[#F7F9FC] border border-[#93ACCF]/50 rounded-xl p-3.5"><h4 class="font-bold text-[#681347] uppercase tracking-wider text-[10.5px] mb-1">Project Context</h4><p class="leading-relaxed text-[#141215]/90">MDAS needed to acquire real-time data from deployed DCUs and organize it in a standardized Common Data Format for analysis and reporting. The UX had to make acquisition health, validation, and integration status transparent.</p></div>
+            </div>
+            <div class="mt-5 pt-3 border-t border-[#93ACCF]/40 flex justify-end"><button id="modalDoneBtn" class="bg-[#681347] hover:bg-[#520f38] text-white font-semibold text-xs px-4 py-2 rounded-lg cursor-pointer">Back to Live Dashboard</button></div>
+        </div>
+    </div>
+    <script>
+    (function(){
+        var zonesData = {"nz":{"k1":"1,248","d1":"98.7%","k2":"8.4M","d2":"CDF","f2":"99.21%","k3":"642","d3":"Queue","f3":"4.2 min","k4":"₹ 3.64 Cr","d4":"97.8%","f4":"Seamless","flowBase":8400,"revBase":3.64,"pend":642,"conv":99.21},"cz":{"k1":"1,086","d1":"98.1%","k2":"7.1M","d2":"CDF","f2":"98.84%","k3":"814","d3":"Queue","f3":"5.1 min","k4":"₹ 3.12 Cr","d4":"96.9%","f4":"Seamless","flowBase":7100,"revBase":3.12,"pend":814,"conv":98.84},"sz":{"k1":"964","d1":"97.9%","k2":"6.3M","d2":"CDF","f2":"98.62%","k3":"731","d3":"Queue","f3":"5.4 min","k4":"₹ 2.88 Cr","d4":"96.4%","f4":"Syncing","flowBase":6300,"revBase":2.88,"pend":731,"conv":98.62}};
+        var zoneKeys = Object.keys(zonesData);
+        var currentZone = zoneKeys[0];
+        var isLive = true;
+        var tick = 0;
+        var labels = ['T-16','T-15','T-14','T-13','T-12','T-11','T-10','T-9','T-8','T-7','T-6','T-5','T-4','T-3','T-2','T-1'];
+        var base = zonesData[currentZone];
+        var seriesA = labels.map(function(_,i){ return +(base.flowBase * (0.92 + i*0.006 + Math.random()*0.01)).toFixed(1); });
+        var seriesB = labels.map(function(_,i){ return +(base.conv * (0.985 + i*0.001 + Math.random()*0.002)).toFixed(2); });
+        var barData = [base.pend*1.4, base.pend*1.2, base.pend, base.flowBase*1.1].map(function(v){return Math.round(v);});
+        var chart1 = new Chart(document.getElementById('chart1').getContext('2d'),{
+            type:'bar', data:{ labels:labels.slice(), datasets:[
+                {type:'bar', label:'Records (k)', data:seriesA.slice(), backgroundColor:'#737373', borderColor:'#333333', borderWidth:1, borderRadius:4, yAxisID:'y'},
+                {type:'line', label:'Health %', data:seriesB.slice(), borderColor:'#e5e5e5', backgroundColor:'#e5e5e522', borderWidth:2.5, pointRadius:2, pointBackgroundColor:'#e5e5e5', tension:0.3, yAxisID:'y1'}
+            ]},
+            options:{responsive:true,maintainAspectRatio:false,animation:{duration:350},interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{backgroundColor:'#1a1a1a',borderColor:'#93ACCF',borderWidth:1}},scales:{x:{grid:{display:false},ticks:{color:'#d4d4d4',font:{size:10,family:'JetBrains Mono'}}},y:{type:'linear',position:'left',grid:{color:'#33333355'},ticks:{color:'#d4d4d4',font:{size:10,family:'JetBrains Mono'}}},y1:{type:'linear',position:'right',grid:{drawOnChartArea:false},ticks:{color:'#e5e5e5',font:{size:10,family:'JetBrains Mono'}}}}}
+        });
+        var chart2 = new Chart(document.getElementById('chart2').getContext('2d'),{
+            type:'bar', data:{ labels:['Stage 1','Stage 2','Stage 3','Stage 4'], datasets:[{label:'Value', data:barData.slice(), backgroundColor:['#333333','#737373','#d4d4d4','#e5e5e5'], borderRadius:4}]},
+            options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,animation:{duration:350},plugins:{legend:{display:false},tooltip:{backgroundColor:'#1a1a1a'}},scales:{x:{grid:{color:'#33333355'},ticks:{color:'#d4d4d4',font:{size:10,family:'JetBrains Mono'}}},y:{grid:{display:false},ticks:{color:'#d4d4d4',font:{size:10,weight:'600'}}}}}
+        });
+        function fmt(n){ return Number(n).toLocaleString('en-IN'); }
+        function setText(id,val){ var el=document.getElementById(id); if(el) el.textContent=val; }
+        function applyZone(z){
+            var d=zonesData[z]; if(!d) return;
+            ['k1','d1','f1','k2','d2','f2','k3','d3','f3','k4','d4','f4'].forEach(function(k){ if(d[k]!==undefined) setText(k,d[k]); });
+            base=d;
+            for(var i=0;i<seriesA.length;i++){ seriesA[i]=+(d.flowBase*(0.92+i*0.006+Math.random()*0.01)).toFixed(1); seriesB[i]=+(d.conv*(0.985+i*0.001+Math.random()*0.002)).toFixed(2); }
+            barData[0]=Math.round(d.pend*1.4); barData[1]=Math.round(d.pend*1.2); barData[2]=Math.round(d.pend); barData[3]=Math.round(d.flowBase*1.1);
+            chart1.data.datasets[0].data=seriesA; chart1.data.datasets[1].data=seriesB;
+            chart2.data.datasets[0].data=barData; chart1.update(); chart2.update(); renderTable();
+        }
+        function renderNotifs(){
+            var feed=document.getElementById('notificationFeed'); var t=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+            var html='';
+            html+='<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-700 border border-red-200"><span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>ALERT: Threshold anomaly detected on 1 monitored node — operator review required</span>';
+            html+='<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>PENDING: '+fmt(base.pend)+' records awaiting verification / action queue</span>';
+            html+='<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700 border border-blue-200"><span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>SYNCED: Live telemetry refreshed • '+t+'</span>';
+            feed.innerHTML=html;
+        }
+        function statusBadge(st){
+            if(st==='ACTIVE') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100 text-blue-700">Normal</span>';
+            if(st==='PENDING') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">Pending</span>';
+            return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-100 text-red-700">Alert</span>';
+        }
+        function renderTable(){
+            var filter=document.getElementById('statusFilter').value;
+            var statuses=['ACTIVE','ACTIVE','PENDING','ALERT','ACTIVE','ACTIVE'];
+            var names=['North Sector','Central Sector','West Sector','East Sector','South Sector','Metro Sector'];
+            var tb=document.getElementById('dataTableBody'); tb.innerHTML='';
+            var colCount = 8;
+            for(var i=0;i<6;i++){
+                var st=statuses[i]; if(filter!=='ALL' && st!==filter) continue;
+                var cls=i===0?'bg-[#688ECC]/10 hover:bg-[#688ECC]/20 transition':'hover:bg-[#F7F9FC] transition';
+                var v1=(base.flowBase*(0.95+Math.random()*0.1)).toFixed(1);
+                var v2=(base.conv*(0.98+Math.random()*0.03)).toFixed(2);
+                var v3=(base.pend*(0.1+Math.random()*0.3)).toFixed(0);
+                var v4=(base.revBase*100000*(0.8+Math.random()*0.4)).toFixed(0);
+                var row='<tr class="'+cls+'">';
+                row+='<td class="py-1.5 px-2.5 font-bold text-[#273859]">MDAS-'+(1001+i)+'</td>';
+                row+='<td class="py-1.5 px-2.5 font-sans font-medium text-[#141215]">'+names[i]+'</td>';
+                row+='<td class="py-1.5 px-2.5 text-[#273859]/80">'+zonesData[currentZone].k1+'</td>';
+                row+='<td class="py-1.5 px-2.5 text-right">'+fmt(v1)+'</td>';
+                row+='<td class="py-1.5 px-2.5 text-right">'+v2+'</td>';
+                row+='<td class="py-1.5 px-2.5 text-right">'+fmt(v3)+'</td>';
+                if(colCount>7) row+='<td class="py-1.5 px-2.5 text-right">'+(2+Math.random()*3).toFixed(2)+'</td>';
+                row+='<td class="py-1.5 px-2.5 text-right font-bold text-[#681347]">₹ '+fmt(v4)+'</td>';
+                row+='<td class="py-1.5 px-2.5 text-center">'+statusBadge(st)+'</td>';
+                row+='</tr>';
+                tb.innerHTML+=row;
+            }
+        }
+        function liveTick(){
+            if(!isLive) return; tick++;
+            var d=zonesData[currentZone];
+            var nextA=+(d.flowBase*(0.96+Math.random()*0.08)).toFixed(1);
+            var nextB=+(d.conv*(0.995+Math.random()*0.01)).toFixed(2);
+            seriesA.push(nextA); seriesA.shift();
+            seriesB.push(nextB); seriesB.shift();
+            barData[2]=Math.max(0, barData[2] + (Math.random()>0.6?1:-1));
+            barData[3]=Math.max(0, barData[3] + Math.round((Math.random()-0.4)*8));
+            chart1.data.datasets[0].data=seriesA; chart1.data.datasets[1].data=seriesB;
+            chart2.data.datasets[0].data=barData;
+            chart1.update('none'); chart2.update('none');
+            // animate a KPI
+            var k2=document.getElementById('k2'); if(k2){ var cur=parseFloat(String(k2.textContent).replace(/[^0-9.-]/g,'')); if(!isNaN(cur)){ var delta=(Math.random()-0.5)*(cur*0.003+0.2); var nv=cur+delta; var parts=String(k2.textContent); if(parts.indexOf('₹')>-1) k2.textContent='₹ '+nv.toFixed(2)+' Cr'; else if(parts.indexOf(',')>-1) k2.textContent=fmt(nv.toFixed(0)); else k2.textContent=nv.toFixed(1); } }
+            renderNotifs(); renderTable();
+        }
+        document.getElementById('toggleLiveBtn').addEventListener('click',function(){
+            isLive=!isLive;
+            document.getElementById('toggleLiveLabel').textContent=isLive?'Pause Live':'Resume Live';
+            document.getElementById('pauseIcon').classList.toggle('hidden',!isLive);
+            document.getElementById('playIcon').classList.toggle('hidden',isLive);
+            var b=document.getElementById('liveStreamBadge'),dot=document.getElementById('liveDot'),txt=document.getElementById('liveStreamText');
+            if(isLive){ b.className='hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700'; dot.className='w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping'; txt.textContent='LIVE MDAS FEED (2.5s)'; }
+            else { b.className='hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800'; dot.className='w-1.5 h-1.5 rounded-full bg-amber-500'; txt.textContent='LIVE FEED PAUSED'; }
+        });
+        document.getElementById('zoneSelect').addEventListener('change',function(e){ currentZone=e.target.value; applyZone(currentZone); renderNotifs(); });
+        document.getElementById('statusFilter').addEventListener('change',renderTable);
+        var modal=document.getElementById('caseStudyModal');
+        document.getElementById('openCaseStudyModalBtn').addEventListener('click',function(){ modal.classList.remove('hidden'); });
+        document.getElementById('closeCaseStudyModalBtn').addEventListener('click',function(){ modal.classList.add('hidden'); });
+        document.getElementById('modalDoneBtn').addEventListener('click',function(){ modal.classList.add('hidden'); });
+        modal.addEventListener('click',function(e){ if(e.target===modal) modal.classList.add('hidden'); });
+        renderNotifs(); renderTable(); setInterval(liveTick,2500);
+    })();
+    </script>
+</body>
+</html>

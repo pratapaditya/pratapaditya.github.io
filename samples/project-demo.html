@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Sample Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --brand-plum:#681347; --navy-slate:#273859; --periwinkle:#688ECC; --ice-blue:#93ACCF; --charcoal:#141215; --bg-tint:#F7F9FC; }
+        body { font-family:'Inter',sans-serif; background:#F7F9FC; color:#141215; }
+        .font-mono-num { font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums; }
+        .brand-card { background:#FFF; border:1px solid rgba(147,172,207,.45); box-shadow:0 1px 3px rgba(39,56,89,.04); }
+        ::-webkit-scrollbar{width:5px;height:5px} ::-webkit-scrollbar-track{background:#F7F9FC} ::-webkit-scrollbar-thumb{background:#93ACCF;border-radius:3px} ::-webkit-scrollbar-thumb:hover{background:#688ECC}
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#F7F9FC] text-[#141215] select-none">
+    <header class="bg-white border-b border-[#93ACCF]/45 px-4 lg:px-6 py-2 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3.5">
+            <div class="flex items-center gap-2.5 pr-1">
+                <svg class="w-9 h-9 shrink-0" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo"><path d="M58 14C78 14 93 23 92 41C91.5 48.5 89.2 55.5 86.5 61.5C94.5 58.2 101.8 53.5 108 47.5C101 73.5 78.5 94 49 95.5C44.5 95.8 40 95.3 36 94.5C41.5 92.5 46.5 89.8 50.8 86.5C32.5 85.2 17.5 76.2 11 63.5C17.8 66.8 25.2 68.8 32.8 69.5C21.5 62.5 13.8 51.8 11.2 39.2C24.5 48.2 41.5 53.5 59.5 54.2C64.2 44.5 67.5 34.5 66.8 25.5C66.2 19.5 62.5 16 58 14Z" fill="#681347"/></svg>
+                <div class="leading-none"><div class="text-[17px] font-extrabold tracking-tight text-[#681347]" id="brandName">SECURE</div><div class="text-[9.5px] font-bold tracking-[0.22em] text-[#273859] uppercase mt-0.5" id="brandSub">METERS</div></div>
+            </div>
+            <div class="h-7 w-px bg-[#93ACCF]/50 hidden sm:block"></div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 id="projectTitle" class="text-sm sm:text-base font-bold text-[#273859] tracking-tight">Availability Based Tariff (ABT) Monitoring System</h1>
+                    <span id="liveStreamBadge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700"><span id="liveDot" class="w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping"></span><span id="liveStreamText">LIVE AUTO-FEED (2.5s)</span></span>
+                </div>
+                <p id="projectSubtitle" class="text-[11px] text-[#273859]/75 hidden sm:block">15-Minute Time-Block Frequency Linked Unscheduled Interchange (UI) &amp; DSM Analytics</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+            <div class="flex items-center bg-[#F7F9FC] border border-[#93ACCF]/60 rounded-lg px-2.5 py-1.5">
+                <label for="feederSelect" class="text-[11px] text-[#273859]/75 mr-1.5 font-medium">Feeder:</label>
+                <select id="feederSelect" class="bg-transparent text-xs font-semibold text-[#273859] focus:outline-none cursor-pointer"></select>
+            </div>
+            <div class="bg-[#F7F9FC] border border-[#93ACCF]/60 rounded-lg px-3 py-1 flex items-center gap-2.5">
+                <div><div class="text-[9.5px] uppercase tracking-wider text-[#273859]/70 font-semibold leading-none">Active Block</div><div id="activeBlockLabel" class="text-xs font-bold font-mono-num text-[#681347] mt-0.5">BLK #61 (15:00 - 15:15)</div></div>
+                <div class="h-6 w-px bg-[#93ACCF]/50"></div>
+                <div><div class="text-[9.5px] uppercase tracking-wider text-[#273859]/70 font-semibold leading-none">Block Rem.</div><div id="blockCountdown" class="text-xs font-bold font-mono-num text-[#273859] mt-0.5">07:18</div></div>
+            </div>
+            <button id="toggleLiveBtn" class="bg-[#681347] hover:bg-[#520f38] text-white text-xs font-semibold px-3 py-2 rounded-lg shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                <svg id="pauseIcon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6 4a1 1 0 011 1v10a1 1 0 11-2 0V5a1 1 0 011-1zm7 0a1 1 0 011 1v10a1 1 0 11-2 0V5a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+                <svg id="playIcon" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" clip-rule="evenodd"/></svg>
+                <span id="toggleLiveLabel">Pause Live</span>
+            </button>
+        </div>
+    </header>
+    <div class="bg-white border-b border-[#93ACCF]/40 px-4 lg:px-6 py-1.5 flex items-center justify-between gap-3 shrink-0 overflow-x-auto">
+        <div class="flex items-center gap-2 shrink-0"><span class="text-[11px] font-bold uppercase tracking-wider text-[#273859]">Grid &amp; DSM Alerts:</span></div>
+        <div id="notificationFeed" class="flex items-center gap-2.5 flex-1 min-w-max"></div>
+        <div class="text-[11px] font-mono-num text-[#273859]/70 hidden xl:block shrink-0">Meter ID: <span id="meterId" class="font-semibold text-[#273859]">SM-APEX100-IND09</span></div>
+    </div>
+    <main class="flex-1 p-3 lg:px-6 lg:py-3 flex flex-col gap-3">
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 shrink-0">
+            <div class="brand-card rounded-xl p-3 flex flex-col justify-between">
+                <div class="flex items-center justify-between"><span class="text-[11px] font-bold uppercase tracking-wider text-[#273859]">Live Grid Frequency</span><span id="freqStatusPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700">NORMAL BAND</span></div>
+                <div class="my-1 flex items-baseline gap-2"><span id="kpiFreq" class="text-2xl lg:text-[26px] font-extrabold font-mono-num text-[#141215]">49.97</span><span class="text-xs font-bold text-[#273859]">Hz</span><span id="kpiFreqDelta" class="text-xs font-mono-num font-semibold text-[#273859] ml-auto">-0.03 Hz dev</span></div>
+                <div class="w-full bg-[#F7F9FC] border border-[#93ACCF]/40 h-2 rounded-full overflow-hidden mt-0.5 relative"><div class="absolute inset-y-0 left-[25%] right-[25%] bg-[#93ACCF]/30"></div><div id="freqGaugeBar" class="h-full bg-[#681347] rounded-full transition-all duration-500" style="width:48%;"></div></div>
+            </div>
+            <div class="brand-card rounded-xl p-3 flex flex-col justify-between">
+                <div class="flex items-center justify-between"><span class="text-[11px] font-bold uppercase tracking-wider text-[#273859]">Scheduled vs. Actual</span><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#93ACCF]/25 text-[#273859]">15-Min Integration</span></div>
+                <div class="my-1 flex items-baseline justify-between gap-2"><div><span id="kpiActual" class="text-2xl lg:text-[26px] font-extrabold font-mono-num text-[#681347]">417.8</span> <span class="text-xs font-bold text-[#273859]">MW Act</span></div><div class="text-right"><span id="kpiScheduled" class="text-base font-bold font-mono-num text-[#688ECC]">420.5</span> <span class="text-[11px] font-medium text-[#273859]/75 block">MW Sched</span></div></div>
+                <div class="flex items-center justify-between text-[11px] text-[#273859]/80 pt-1 border-t border-[#93ACCF]/30"><span>Schedule Adherence:</span><span id="kpiAdherence" class="font-mono-num font-bold text-[#273859]">99.36%</span></div>
+            </div>
+            <div class="brand-card rounded-xl p-3 flex flex-col justify-between">
+                <div class="flex items-center justify-between"><span class="text-[11px] font-bold uppercase tracking-wider text-[#273859]">UI Power Deviation</span><span id="uiDirectionPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700">UNDER-DRAWAL</span></div>
+                <div class="my-1 flex items-baseline gap-2"><span id="kpiUiMw" class="text-2xl lg:text-[26px] font-extrabold font-mono-num text-[#273859]">-2.70</span><span class="text-xs font-bold text-[#273859]">MW</span><span id="kpiUiMwh" class="text-xs font-mono-num text-[#273859]/75 ml-auto">(-0.68 MWh)</span></div>
+                <div class="flex items-center justify-between text-[11px] text-[#273859]/80 pt-1 border-t border-[#93ACCF]/30"><span>Grid Impact:</span><span id="kpiGridImpact" class="font-semibold text-[#273859]">Supporting Grid Frequency</span></div>
+            </div>
+            <div class="brand-card rounded-xl p-3 flex flex-col justify-between">
+                <div class="flex items-center justify-between"><span class="text-[11px] font-bold uppercase tracking-wider text-[#273859]">ABT UI Rate &amp; Daily Net</span><span class="px-2 py-0.5 rounded-full text-[10px] font-mono-num font-bold bg-[#681347]/10 text-[#681347]">@ <span id="kpiUiRate">? 3.20</span>/kWh</span></div>
+                <div class="my-1 flex items-baseline gap-2"><span id="kpiSettlement" class="text-2xl lg:text-[26px] font-extrabold font-mono-num text-[#681347]">+? 1,46,200</span></div>
+                <div class="flex items-center justify-between text-[11px] text-[#273859]/80 pt-1 border-t border-[#93ACCF]/30"><span>Daily DSM Pool Status:</span><span id="kpiPoolStatus" class="font-bold text-[#273859]">NET RECEIVABLE</span></div>
+            </div>
+        </section>
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <div class="lg:col-span-7 brand-card rounded-xl p-3 flex flex-col">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 shrink-0">
+                    <div><h2 id="chart1Title" class="text-xs sm:text-sm font-bold text-[#273859]">15-Min Block Power Schedule vs. Actual Drawal (MW) &amp; Grid Frequency (Hz)</h2><p id="chart1Sub" class="text-[11px] text-[#273859]/70">Real-time ABT block curve across 16 consecutive intervals</p></div>
+                    <div class="flex items-center gap-3 text-[11px] font-medium text-[#273859]"><span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-[#688ECC] inline-block"></span>Scheduled</span><span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-[#681347] inline-block"></span>Actual</span><span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#273859] inline-block"></span>Freq (Hz)</span></div>
+                </div>
+                <div class="relative w-full h-[260px]"><canvas id="powerFreqChart"></canvas></div>
+            </div>
+            <div class="lg:col-span-5 brand-card rounded-xl p-3 flex flex-col">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 shrink-0">
+                    <div><h2 id="chart2Title" class="text-xs sm:text-sm font-bold text-[#273859]">Block-Wise UI Financial Settlement (? Thousands)</h2><p id="chart2Sub" class="text-[11px] text-[#273859]/70">DSM Pool Receivable (+) vs. Payable (-) per 15-min block</p></div>
+                    <div class="flex items-center gap-2.5 text-[11px] font-medium text-[#273859]"><span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#688ECC] inline-block"></span>Receivable</span><span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#681347] inline-block"></span>Payable</span></div>
+                </div>
+                <div class="relative w-full h-[260px]"><canvas id="settlementChart"></canvas></div>
+            </div>
+        </section>
+        <section class="brand-card rounded-xl p-3 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2 shrink-0">
+                <div class="flex items-center gap-2"><h2 id="tableTitle" class="text-xs sm:text-sm font-bold text-[#273859]">15-Minute Time-Block ABT Metering &amp; Deviation Settlement Ledger</h2><span id="tableBadge" class="hidden sm:inline-block text-[10px] font-mono-num font-semibold px-2 py-0.5 rounded bg-[#F7F9FC] text-[#273859] border border-[#93ACCF]/50">Class 0.2S ABT Compliant</span></div>
+                <div class="text-[11px] text-[#273859]/75 font-mono-num">UI Settlement = (Scheduled - Actual) MW • 250 • UI Rate</div>
+            </div>
+            <div class="overflow-auto max-h-[280px] rounded-lg border border-[#93ACCF]/40">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead class="bg-[#273859] text-white uppercase text-[10px] tracking-wider sticky top-0 z-10"><tr><th class="py-2 px-3">Block #</th><th class="py-2 px-3">Time Interval</th><th class="py-2 px-3 text-right">Grid Freq (Hz)</th><th class="py-2 px-3 text-right">Scheduled (MW)</th><th class="py-2 px-3 text-right">Actual (MW)</th><th class="py-2 px-3 text-right">UI Dev (MW)</th><th class="py-2 px-3 text-right">UI Rate (?/kWh)</th><th class="py-2 px-3 text-right">Net UI Amount (?)</th><th class="py-2 px-3 text-center">Grid Status</th></tr></thead>
+                    <tbody id="abtTableBody" class="divide-y divide-[#93ACCF]/30 font-mono-num text-[#141215] bg-white"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <footer class="bg-white border-t border-[#93ACCF]/40 px-4 lg:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#273859]/75 shrink-0 mt-auto">
+        <div class="flex items-center gap-2"><span id="footerBrand" class="font-bold text-[#681347]">SECURE METERS</span><span class="text-[#93ACCF]">•</span><span id="footerText">Availability Based Tariff (ABT) Grid &amp; UI Settlement Monitor</span></div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold text-amber-900 bg-amber-100 border border-amber-300 shadow-sm">
+            <svg class="w-3.5 h-3.5 text-amber-600 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+            Disclaimer: Dummy Project Screen • Simulated Telemetry Data
+        </span>
+    </footer>
+<script>
+const params = new URLSearchParams(location.search);
+const slug = (params.get('slug') || 'ABT').toUpperCase();
+const projectConfigs = {
+  ABT: { brand:'SECURE', brandSub:'METERS', name:'Availability Based Tariff (ABT) Monitoring System', sub:'15-Minute Time-Block Frequency Linked Unscheduled Interchange (UI) & DSM Analytics', meter:'SM-APEX100-IND09', footer:'Availability Based Tariff (ABT) Grid & UI Settlement Monitor', feeders:['NR-SLDC | 400kV Discom Zone-A','WR-SLDC | 220kV Industrial Grid-B','SR-SLDC | 400kV Thermal Gen-Stn'], chart1Title:'15-Min Block Power Schedule vs. Actual Drawal (MW) & Grid Frequency (Hz)', chart1Sub:'Real-time ABT block curve across 16 consecutive intervals', chart2Title:'Block-Wise UI Financial Settlement (? Thousands)', chart2Sub:'DSM Pool Receivable (+) vs. Payable (-) per 15-min block', tableTitle:'15-Minute Time-Block ABT Metering & Deviation Settlement Ledger', tableBadge:'Class 0.2S ABT Compliant' },
+  SAMAST: { brand:'SECURE', brandSub:'METERS', name:'SAMAST - DSM Dispatch & Settlement Monitor', sub:'Deviation Settlement Mechanism with 15-Minute Block Analytics & Grid Frequency Tracking', meter:'SM-SAMAST-DSM-22', footer:'SAMAST DSM Grid Settlement & Dispatch Monitoring', feeders:['NRLDC | 400kV State Pool-A','ERLDC | 220kV Dispatch-B','WRLDC | 400kV Gen-Stn-C'], chart1Title:'DSM Schedule vs. Actual Drawal (MW) & Grid Frequency (Hz)', chart1Sub:'Real-time deviation monitoring across 16 consecutive 15-min blocks', chart2Title:'Block-Wise DSM Settlement (? Thousands)', chart2Sub:'Receivable (+) vs. Payable (-) deviation settlement per block', tableTitle:'15-Minute Block DSM Metering & Settlement Ledger', tableBadge:'SAMAST Compliant' },
+  GMBC: { brand:'SECURE', brandSub:'METERS', name:'GMBC (Gas-MBC) Metering & Billing Dashboard', sub:'Gas Consumer Metering, Billing Cycle & Consumption Analytics - Live Telemetry', meter:'GM-GMBC-MTR-07', footer:'GMBC Gas Metering, Billing & Consumption Monitor', feeders:['CGD Zone | Industrial Pipeline-A','CGD Zone | Domestic Network-B','CGD Zone | CNG Station-C'], chart1Title:'Scheduled vs. Actual Gas Flow (SCM) & Network Pressure Index', chart1Sub:'Real-time gas metering telemetry across 16 consecutive intervals', chart2Title:'Block-Wise Billing Settlement (? Thousands)', chart2Sub:'Credit (+) vs. Debit (-) billing adjustments per block', tableTitle:'15-Minute Block Gas Metering & Billing Ledger', tableBadge:'Gas-MBC Compliant' },
+  TRACKNET: { brand:'SECURE', brandSub:'METERS', name:'Tracknet Remote AMR Monitoring System', sub:'Automatic Meter Reading over GSM/GPRS with Multi-Fuel Real-Time Telemetry', meter:'TN-AMR-GPRS-41', footer:'Tracknet AMR Data Integrator & Telemetry Monitor', feeders:['GSM Cluster | DT Meters-A','GPRS Cluster | HV Consumers-B','GPRS Cluster | LV Consumers-C'], chart1Title:'Scheduled vs. Actual Meter Reads (kWh) & Signal Quality Index', chart1Sub:'Real-time AMR telemetry across 16 consecutive read intervals', chart2Title:'Block-Wise Revenue Settlement (? Thousands)', chart2Sub:'Receivable (+) vs. Payable (-) AMR settlement per block', tableTitle:'15-Minute Block AMR Metering & Settlement Ledger', tableBadge:'AMR Compliant' },
+  PROQ: { brand:'SECURE', brandSub:'METERS', name:'PROQ Power Quality Monitoring System', sub:'Real-Time Power Quality Events, Transients & Electrical Health Analytics', meter:'PQ-PROQ100-IND03', footer:'ProQ View Power Quality & Event Monitoring', feeders:['ProQ Bus | Feeder-A PQ','ProQ Bus | Feeder-B PQ','ProQ Bus | Feeder-C PQ'], chart1Title:'Scheduled vs. Actual Load (MW) & Power Quality Frequency (Hz)', chart1Sub:'Real-time PQ telemetry across 16 consecutive monitoring intervals', chart2Title:'Block-Wise PQ Event Settlement (? Thousands)', chart2Sub:'Receivable (+) vs. Penalty (-) per monitoring block', tableTitle:'15-Minute Block Power Quality & Settlement Ledger', tableBadge:'PQ Class A Compliant' },
+  MDAS: { brand:'SECURE', brandSub:'METERS', name:'MDAS Meter Data Acquisition Dashboard', sub:'Real-Time DCU Data Acquisition, Standardized Common Data Format & Reporting', meter:'MD-DCU-CLUSTER-18', footer:'MDAS Meter Data Acquisition & Integration Monitor', feeders:['DCU Group | North Zone-A','DCU Group | Central Zone-B','DCU Group | South Zone-C'], chart1Title:'Scheduled vs. Acquired Data Load (MW) & Frequency (Hz)', chart1Sub:'Real-time DCU acquisition telemetry across 16 consecutive intervals', chart2Title:'Block-Wise Data Settlement (? Thousands)', chart2Sub:'Validated (+) vs. Exception (-) settlement per acquisition block', tableTitle:'15-Minute Block DCU Acquisition & Settlement Ledger', tableBadge:'MDAS Compliant' },
+  RAPDRP: { brand:'SECURE', brandSub:'METERS', name:'RAPDRP Power Reforms Monitoring Dashboard', sub:'Restructured APDRP Program Metrics, AT&C Loss & Utility Performance Analytics', meter:'RP-RAPDRP-NODE-05', footer:'RAPDRP Utility Performance & Reform Monitor', feeders:['DISCOM Circle | Urban-A','DISCOM Circle | Rural-B','DISCOM Circle | Industrial-C'], chart1Title:'Scheduled vs. Actual Supply (MW) & Grid Frequency (Hz)', chart1Sub:'Real-time utility performance telemetry across 16 consecutive intervals', chart2Title:'Block-Wise Revenue Recovery (? Thousands)', chart2Sub:'Recovery (+) vs. Loss (-) per monitoring block', tableTitle:'15-Minute Block Utility Performance & Settlement Ledger', tableBadge:'R-APDRP Compliant' },
+  GIS: { brand:'SECURE', brandSub:'METERS', name:'GIS Geographical Information System Dashboard', sub:'Meter Location Intelligence, Spatial Analytics & Network Asset Monitoring', meter:'GIS-ASSET-NET-12', footer:'GIS Meter Location & Network Asset Monitor', feeders:['Region | North Grid-A','Region | West Grid-B','Region | South Grid-C'], chart1Title:'Scheduled vs. Actual Network Load (MW) & Frequency (Hz)', chart1Sub:'Real-time spatial network telemetry across 16 consecutive intervals', chart2Title:'Block-Wise Asset Settlement (? Thousands)', chart2Sub:'Receivable (+) vs. Payable (-) per network block', tableTitle:'15-Minute Block Network Asset & Settlement Ledger', tableBadge:'GIS Integrated' },
+  OMEGA: { brand:'SECURE', brandSub:'METERS', name:'OMEGA-MIMIC Energy Management Dashboard', sub:'Web-Based Real-Time Data Acquisition, Monitoring & Electrical System Health', meter:'OM-MIMIC-EMS-09', footer:'OMEGA-MIMIC Real-Time Energy Management Monitor', feeders:['Plant Bus | Line-A','Plant Bus | Line-B','Plant Bus | Line-C'], chart1Title:'Scheduled vs. Actual Energy Load (MW) & Frequency (Hz)', chart1Sub:'Real-time EMS telemetry across 16 consecutive monitoring intervals', chart2Title:'Block-Wise Energy Settlement (? Thousands)', chart2Sub:'Savings (+) vs. Penalty (-) per monitoring block', tableTitle:'15-Minute Block Energy Management & Settlement Ledger', tableBadge:'EMS Compliant' },
+  DF: { brand:'SECURE', brandSub:'METERS', name:'DF Distributed Franchise Monitoring System', sub:'Distribution Revenue, Transparent Metering & Franchise Performance Analytics', meter:'DF-FRANCHISE-14', footer:'Distributed Franchise Revenue & Metering Monitor', feeders:['Franchise Zone | Area-A','Franchise Zone | Area-B','Franchise Zone | Area-C'], chart1Title:'Scheduled vs. Actual Distribution (MW) & Grid Frequency (Hz)', chart1Sub:'Real-time franchise telemetry across 16 consecutive intervals', chart2Title:'Block-Wise Franchise Settlement (? Thousands)', chart2Sub:'Receivable (+) vs. Payable (-) per franchise block', tableTitle:'15-Minute Block Franchise Metering & Settlement Ledger', tableBadge:'DF Compliant' }
+};
+const fallbackName = params.get('name') || slug;
+const cfg = projectConfigs[slug] || { brand:'SECURE', brandSub:'METERS', name: fallbackName + ' - Live Monitoring Dashboard', sub:'Real-time telemetry, performance analytics & operational monitoring (dummy sample)', meter:'DM-SAMPLE-001', footer: fallbackName + ' Sample Monitoring Dashboard', feeders:['Zone A | Primary Feed','Zone B | Secondary Feed','Zone C | Backup Feed'], chart1Title:'Scheduled vs. Actual Load (MW) & Frequency (Hz)', chart1Sub:'Real-time telemetry across 16 consecutive intervals', chart2Title:'Block-Wise Settlement (? Thousands)', chart2Sub:'Receivable (+) vs. Payable (-) per block', tableTitle:'15-Minute Block Metering & Settlement Ledger', tableBadge:'Sample Compliant' };
+document.title = cfg.name + ' | Sample';
+document.getElementById('brandName').textContent = cfg.brand;
+document.getElementById('brandSub').textContent = cfg.brandSub;
+document.getElementById('footerBrand').textContent = cfg.brand + ' ' + cfg.brandSub;
+document.getElementById('projectTitle').textContent = cfg.name;
+document.getElementById('projectSubtitle').textContent = cfg.sub;
+document.getElementById('meterId').textContent = cfg.meter;
+document.getElementById('footerText').textContent = cfg.footer;
+document.getElementById('chart1Title').textContent = cfg.chart1Title;
+document.getElementById('chart1Sub').textContent = cfg.chart1Sub;
+document.getElementById('chart2Title').textContent = cfg.chart2Title;
+document.getElementById('chart2Sub').textContent = cfg.chart2Sub;
+document.getElementById('tableTitle').textContent = cfg.tableTitle;
+document.getElementById('tableBadge').textContent = cfg.tableBadge;
+const feederSelect = document.getElementById('feederSelect');
+cfg.feeders.forEach((f,i)=>{ const o=document.createElement('option'); o.value=['north','west','south'][i]; o.textContent=f; feederSelect.appendChild(o); });
+
+function makeBlocks(seed, baseSched, spread){
+  const blocks=[]; let blk=46; let freq=49.95; let sched=baseSched; let actual=baseSched-2;
+  for(let i=0;i<16;i++){
+    const h=Math.floor((blk-1)*15/60)%24, m=((blk-1)*15)%60, h2=Math.floor(blk*15/60)%24, m2=(blk*15)%60;
+    const slot=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')} - ${String(h2).padStart(2,'0')}:${String(m2).padStart(2,'0')}`;
+    blocks.push({blk,slot,freq:Number(freq.toFixed(2)),sched:Number(sched.toFixed(1)),actual:Number(actual.toFixed(1))});
+    blk++; freq=Math.min(50.05,Math.max(49.88,freq+(Math.sin(i+seed)*0.02)+( (i%3===0)?0.01:-0.005)));
+    sched=Number((sched+(Math.cos(i+seed)*spread)).toFixed(1));
+    actual=Number((sched+(Math.sin(i*1.7+seed)*spread*1.8)).toFixed(1));
+  }
+  return blocks;
+}
+const feederProfiles = {
+  north:{ name:cfg.feeders[0], cumulativeBase:146200, blocks:makeBlocks(1,420,2.2) },
+  west:{ name:cfg.feeders[1], cumulativeBase:-58400, blocks:makeBlocks(2,280,1.8) },
+  south:{ name:cfg.feeders[2], cumulativeBase:214900, blocks:makeBlocks(3,510,2.5) }
+};
+let currentProfileKey='north';
+let currentBlocks=JSON.parse(JSON.stringify(feederProfiles[currentProfileKey].blocks));
+let cumulativeSettlement=feederProfiles[currentProfileKey].cumulativeBase;
+let isLiveRunning=true; let tickCounter=0;
+function calculateUiRate(freq){ if(freq>=50.05) return 0; if(freq<=49.85) return 8; const diff=50.05-freq; return Math.max(0.25,Number(((diff/0.20)*8).toFixed(2))); }
+function formatINR(amount){ const sign=amount>=0?'+':'-'; return `${sign}? ${Math.abs(Math.round(amount)).toLocaleString('en-IN')}`; }
+function blockToTimeSlot(blkNum){ const n=((blkNum-1)%96); const s=n*15,e=s+15; const fmt=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`; return `${fmt(s)} - ${fmt(e)}`; }
+const ctxPowerFreq=document.getElementById('powerFreqChart').getContext('2d');
+const ctxSettlement=document.getElementById('settlementChart').getContext('2d');
+const powerFreqChart=new Chart(ctxPowerFreq,{type:'line',data:{labels:[],datasets:[
+  {label:'Scheduled Power (MW)',data:[],borderColor:'#688ECC',borderDash:[5,4],borderWidth:2,pointRadius:2,pointBackgroundColor:'#688ECC',tension:.25,yAxisID:'yPower'},
+  {label:'Actual Power (MW)',data:[],borderColor:'#681347',backgroundColor:'rgba(104,19,71,0.08)',borderWidth:2.5,fill:true,pointRadius:3,pointBackgroundColor:'#681347',tension:.3,yAxisID:'yPower'},
+  {label:'Grid Frequency (Hz)',data:[],borderColor:'#273859',borderDash:[2,2],borderWidth:2,pointRadius:2.5,pointBackgroundColor:'#273859',tension:.3,yAxisID:'yFreq'}
+]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:450},interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{backgroundColor:'#273859',borderColor:'#93ACCF',borderWidth:1,titleColor:'#FFFFFF',bodyColor:'#F7F9FC',padding:9}},scales:{x:{grid:{color:'rgba(147,172,207,0.25)'},ticks:{color:'#273859',font:{size:10,family:'JetBrains Mono'}}},yPower:{type:'linear',position:'left',grid:{color:'rgba(147,172,207,0.25)'},ticks:{color:'#681347',font:{size:10,family:'JetBrains Mono'}},title:{display:true,text:'Power (MW)',color:'#681347',font:{size:10,weight:'bold'}}},yFreq:{type:'linear',position:'right',min:49.85,max:50.10,grid:{drawOnChartArea:false},ticks:{color:'#273859',font:{size:10,family:'JetBrains Mono'}},title:{display:true,text:'Freq (Hz)',color:'#273859',font:{size:10,weight:'bold'}}}}}});
+const settlementChart=new Chart(ctxSettlement,{type:'bar',data:{labels:[],datasets:[{label:'Net UI Settlement (? Thousands)',data:[],backgroundColor:[],borderColor:[],borderWidth:1,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:450},plugins:{legend:{display:false},tooltip:{backgroundColor:'#273859',borderColor:'#93ACCF',borderWidth:1,callbacks:{label:(ctx)=>{const v=ctx.raw; return v>=0?` Receivable: +? ${(v*1000).toLocaleString('en-IN')}`:` Payable: -? ${(Math.abs(v)*1000).toLocaleString('en-IN')}`;}}}},scales:{x:{grid:{display:false},ticks:{color:'#273859',font:{size:10,family:'JetBrains Mono'}}},y:{grid:{color:'rgba(147,172,207,0.25)'},ticks:{color:'#273859',font:{size:10,family:'JetBrains Mono'},callback:(v)=>`?${v}k`}}}}});
+
+function renderNotifications(latest, uiMw, uiRate){
+  const feed=document.getElementById('notificationFeed'); const pills=[];
+  if(latest.freq<49.92){ pills.push(`<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-700 border border-red-200"><span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>CRITICAL: Low Grid Frequency (${latest.freq.toFixed(2)} Hz) • High DSM Rate ?${uiRate.toFixed(2)}/kWh</span>`); }
+  else if(uiMw>4.5){ pills.push(`<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-700 border border-red-200"><span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>ALERT: Over-Drawal Limit Breach (+${uiMw.toFixed(2)} MW above Schedule)</span>`); }
+  if(Math.abs(uiMw)>=2.2){ const dirText=uiMw<0?`Under-drawal ${uiMw.toFixed(2)} MW`:`Over-drawal +${uiMw.toFixed(2)} MW`; pills.push(`<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>ADVISORY: ${dirText} in Block #${latest.blk}</span>`); }
+  pills.push(`<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700 border border-blue-200"><span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>INFO: SLDC Telemetry Synced • Block #${latest.blk} (${latest.slot})</span>`);
+  feed.innerHTML=pills.join('');
+}
+
+function renderDashboard(){
+  const latest=currentBlocks[currentBlocks.length-1];
+  const uiMw=Number((latest.actual-latest.sched).toFixed(2));
+  const uiMwh=Number((uiMw*0.25).toFixed(2));
+  const uiRate=calculateUiRate(latest.freq);
+  document.getElementById('activeBlockLabel').textContent=`BLK #${latest.blk} (${latest.slot})`;
+  document.getElementById('kpiFreq').textContent=latest.freq.toFixed(2);
+  const fDev=(latest.freq-50).toFixed(2); document.getElementById('kpiFreqDelta').textContent=`${fDev>=0?'+':''}${fDev} Hz dev`;
+  const freqStatusPill=document.getElementById('freqStatusPill');
+  if(latest.freq<49.92){ freqStatusPill.textContent='LOW FREQ ALERT'; freqStatusPill.className='px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700'; }
+  else if(latest.freq<49.95||latest.freq>50.04){ freqStatusPill.textContent='BAND EDGE WARN'; freqStatusPill.className='px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800'; }
+  else { freqStatusPill.textContent='NORMAL BAND'; freqStatusPill.className='px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700'; }
+  document.getElementById('freqGaugeBar').style.width=`${Math.min(100,Math.max(5,((latest.freq-49.85)/0.25)*100))}%`;
+  document.getElementById('kpiActual').textContent=latest.actual.toFixed(1);
+  document.getElementById('kpiScheduled').textContent=latest.sched.toFixed(1);
+  document.getElementById('kpiAdherence').textContent=`${(100-(Math.abs(uiMw)/latest.sched)*100).toFixed(2)}%`;
+  const kpiUiMw=document.getElementById('kpiUiMw'); const uiDirPill=document.getElementById('uiDirectionPill');
+  kpiUiMw.textContent=`${uiMw>=0?'+':''}${uiMw.toFixed(2)}`; document.getElementById('kpiUiMwh').textContent=`(${uiMwh>=0?'+':''}${uiMwh.toFixed(2)} MWh)`;
+  if(uiMw<=0){ kpiUiMw.className='text-2xl lg:text-[26px] font-extrabold font-mono-num text-[#273859]'; uiDirPill.textContent='UNDER-DRAWAL'; uiDirPill.className='px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700'; document.getElementById('kpiGridImpact').textContent='Supporting Grid Frequency'; }
+  else { kpiUiMw.className='text-2xl lg:text-[26px] font-extrabold font-mono-num text-[#681347]'; uiDirPill.textContent=uiMw>4.5?'OVER-DRAWAL ALERT':'OVER-DRAWAL'; uiDirPill.className=uiMw>4.5?'px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700':'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800'; document.getElementById('kpiGridImpact').textContent='Drawing Excess Grid Power'; }
+  document.getElementById('kpiUiRate').textContent=`? ${uiRate.toFixed(2)}`;
+  const kpiSettlement=document.getElementById('kpiSettlement'); kpiSettlement.textContent=formatINR(cumulativeSettlement);
+  if(cumulativeSettlement>=0){ kpiSettlement.className='text-2xl lg:text-[26px] font-extrabold font-mono-num text-[#273859]'; document.getElementById('kpiPoolStatus').textContent='NET RECEIVABLE'; }
+  else { kpiSettlement.className='text-2xl lg:text-[26px] font-extrabold font-mono-num text-[#681347]'; document.getElementById('kpiPoolStatus').textContent='NET PAYABLE'; }
+  renderNotifications(latest, uiMw, uiRate);
+  const labels=currentBlocks.map(b=>`B${b.blk}`); const schedArr=currentBlocks.map(b=>b.sched); const actualArr=currentBlocks.map(b=>b.actual); const freqArr=currentBlocks.map(b=>b.freq);
+  const settlementK=currentBlocks.map(b=>{ const rate=calculateUiRate(b.freq); return Number((((b.sched-b.actual)*250*rate)/1000).toFixed(2)); });
+  powerFreqChart.data.labels=labels; powerFreqChart.data.datasets[0].data=schedArr; powerFreqChart.data.datasets[1].data=actualArr; powerFreqChart.data.datasets[2].data=freqArr; powerFreqChart.update();
+  settlementChart.data.labels=labels; settlementChart.data.datasets[0].data=settlementK; settlementChart.data.datasets[0].backgroundColor=settlementK.map(v=>v>=0?'#688ECC':'#681347'); settlementChart.data.datasets[0].borderColor=settlementK.map(v=>v>=0?'#273859':'#681347'); settlementChart.update();
+  const tbody=document.getElementById('abtTableBody'); tbody.innerHTML='';
+  [...currentBlocks].reverse().forEach((b,idx)=>{ const dev=Number((b.actual-b.sched).toFixed(2)); const rate=calculateUiRate(b.freq); const netRs=(b.sched-b.actual)*250*rate; const isLatest=idx===0;
+    const tr=document.createElement('tr'); tr.className=isLatest?'bg-[#688ECC]/12 hover:bg-[#688ECC]/20 transition':'hover:bg-[#F7F9FC] transition';
+    const statusPill=dev<=0?`<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100 text-blue-700">Under-Drawal</span>`:(dev>4.5?`<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-100 text-red-700">Over-Drawal</span>`:`<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">Over-Drawal</span>`);
+    tr.innerHTML=`<td class="py-1.5 px-3 font-bold ${isLatest?'text-[#681347]':'text-[#273859]'}">#${b.blk} ${isLatest?'<span class="ml-1 text-[9px] bg-[#681347] text-white px-1.5 py-0.5 rounded font-bold">LIVE</span>':''}</td><td class="py-1.5 px-3 text-[#273859]/80">${b.slot}</td><td class="py-1.5 px-3 text-right font-semibold text-[#273859]">${b.freq.toFixed(2)}</td><td class="py-1.5 px-3 text-right text-[#688ECC] font-semibold">${b.sched.toFixed(1)}</td><td class="py-1.5 px-3 text-right font-bold text-[#141215]">${b.actual.toFixed(1)}</td><td class="py-1.5 px-3 text-right font-semibold ${dev<=0?'text-[#273859]':'text-[#681347]'}">${dev>=0?'+':''}${dev.toFixed(2)}</td><td class="py-1.5 px-3 text-right text-[#273859]">? ${rate.toFixed(2)}</td><td class="py-1.5 px-3 text-right font-bold ${netRs>=0?'text-[#273859]':'text-[#681347]'}">${formatINR(netRs)}</td><td class="py-1.5 px-3 text-center">${statusPill}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+function performLiveTick(){
+  if(!isLiveRunning) return; tickCounter++; const last=currentBlocks[currentBlocks.length-1];
+  if(tickCounter%3===0){ const nextBlkNum=last.blk>=96?1:last.blk+1; const nextSlot=blockToTimeSlot(nextBlkNum);
+    const nextFreq=Number(Math.min(50.07,Math.max(49.88,last.freq+(Math.random()-0.49)*0.07)).toFixed(2));
+    const nextSched=Number((last.sched+(Math.random()-0.5)*3.5).toFixed(1));
+    const nextActual=Number((nextSched+(Math.random()-0.52)*9.5).toFixed(1));
+    const rate=calculateUiRate(nextFreq); cumulativeSettlement+=(nextSched-nextActual)*250*rate;
+    currentBlocks.shift(); currentBlocks.push({blk:nextBlkNum,slot:nextSlot,freq:nextFreq,sched:nextSched,actual:nextActual});
+  } else { const freqDelta=(Math.random()-0.5)*0.04; last.freq=Number(Math.min(50.07,Math.max(49.88,last.freq+freqDelta)).toFixed(2));
+    const actualDelta=(Math.random()-0.5)*2.8; last.actual=Number((last.actual+actualDelta).toFixed(1));
+    cumulativeSettlement+=(-actualDelta)*50*calculateUiRate(last.freq);
+  }
+  renderDashboard();
+}
+document.getElementById('toggleLiveBtn').addEventListener('click',()=>{ isLiveRunning=!isLiveRunning; const label=document.getElementById('toggleLiveLabel'); const pauseIcon=document.getElementById('pauseIcon'); const playIcon=document.getElementById('playIcon'); const liveBadge=document.getElementById('liveStreamBadge'); const liveDot=document.getElementById('liveDot'); const liveText=document.getElementById('liveStreamText');
+  if(isLiveRunning){ label.textContent='Pause Live'; pauseIcon.classList.remove('hidden'); playIcon.classList.add('hidden'); liveBadge.className='hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700'; liveDot.className='w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping'; liveText.textContent='LIVE AUTO-FEED (2.5s)'; }
+  else { label.textContent='Resume Live'; pauseIcon.classList.add('hidden'); playIcon.classList.remove('hidden'); liveBadge.className='hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800'; liveDot.className='w-1.5 h-1.5 rounded-full bg-amber-500'; liveText.textContent='LIVE FEED PAUSED'; }
+});
+document.getElementById('feederSelect').addEventListener('change',(e)=>{ currentProfileKey=e.target.value; currentBlocks=JSON.parse(JSON.stringify(feederProfiles[currentProfileKey].blocks)); cumulativeSettlement=feederProfiles[currentProfileKey].cumulativeBase; renderDashboard(); });
+let secondsLeft=438; setInterval(()=>{ if(!isLiveRunning) return; secondsLeft=secondsLeft>0?secondsLeft-1:900; document.getElementById('blockCountdown').textContent=`${String(Math.floor(secondsLeft/60)).padStart(2,'0')}:${String(secondsLeft%60).padStart(2,'0')}`; },1000);
+setInterval(performLiveTick,2500);
+if(document.readyState==='loading'){window.addEventListener('DOMContentLoaded',renderDashboard);}else{renderDashboard();}
+</script>
+</body>
+</html>

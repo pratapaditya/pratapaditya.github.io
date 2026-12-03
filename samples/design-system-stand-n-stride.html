@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stand N Stride — Design System</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--sns-green:#1F7A3D;--sns-green-dark:#14532D;--sns-orange:#F59E0B;--sns-cream:#FFFDF7;--sns-ink:#1F2937;--sns-muted:#6B7280;--sns-line:#E5E7EB;}
+body{font-family:'Inter',sans-serif;background:var(--sns-cream);color:var(--sns-ink);margin:0}
+.font-display{font-family:'Poppins',sans-serif}
+.card{background:#fff;border:1px solid var(--sns-line);border-radius:16px}
+.swatch{border-radius:14px;min-height:110px;padding:14px;display:flex;flex-direction:column;justify-content:end;color:#fff;font-weight:600}
+</style>
+</head>
+<body>
+<header class="sticky top-0 z-10 bg-white/90 backdrop-blur border-b" style="border-color:var(--sns-line)">
+  <div class="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-display font-bold" style="background:linear-gradient(135deg,var(--sns-green),#2FA44F)">S</div><div><div class="font-display font-bold text-lg" style="color:var(--sns-green-dark)">Stand N Stride</div><div class="text-xs" style="color:var(--sns-muted)">Brand & Social Media Design System</div></div></div>
+    <div class="flex gap-2 text-xs"><a href="https://standnstride.org/" target="_blank" class="px-3 py-1.5 rounded-full text-white" style="background:var(--sns-green)">Website</a><a href="https://www.instagram.com/standnstride/" target="_blank" class="px-3 py-1.5 rounded-full border" style="border-color:var(--sns-line)">Instagram</a></div>
+  </div>
+</header>
+<main class="max-w-6xl mx-auto px-5 py-10 space-y-10">
+  <section class="grid md:grid-cols-2 gap-6 items-center">
+    <div><span class="inline-block px-3 py-1 rounded-full text-xs font-semibold text-white mb-4" style="background:var(--sns-orange)">NGO BRAND SYSTEM</span><h1 class="font-display text-4xl md:text-5xl font-extrabold leading-tight" style="color:var(--sns-green-dark)">Empowering communities with a warm, trusted visual identity.</h1><p class="mt-4 text-base" style="color:var(--sns-muted)">The Stand N Stride design system defines brand colors, typography, social media templates, and UI components for consistent communication across website, campaigns, and community outreach.</p></div>
+    <div class="card p-6" style="background:linear-gradient(135deg,#F0FFF4,#FFF7ED)"><div class="font-display font-bold text-2xl" style="color:var(--sns-green-dark)">Stand N Stride Foundation</div><p class="mt-2 text-sm" style="color:var(--sns-muted)">Education • Health • Women Empowerment</p><div class="mt-5 grid grid-cols-3 gap-3 text-center text-xs"><div class="card p-3"><div class="font-display font-bold text-xl" style="color:var(--sns-green)">250+</div>Families</div><div class="card p-3"><div class="font-display font-bold text-xl" style="color:var(--sns-green)">400+</div>Children</div><div class="card p-3"><div class="font-display font-bold text-xl" style="color:var(--sns-green)">100+</div>Volunteers</div></div></div>
+  </section>
+  <section><h2 class="font-display text-2xl font-bold mb-4">Color Palette</h2><div class="grid grid-cols-2 md:grid-cols-5 gap-4"><div class="swatch" style="background:#1F7A3D"><span>Primary Green</span><small>#1F7A3D</small></div><div class="swatch" style="background:#14532D"><span>Deep Green</span><small>#14532D</small></div><div class="swatch" style="background:#F59E0B"><span>Hope Amber</span><small>#F59E0B</small></div><div class="swatch" style="background:#FFF7ED;color:#1F2937;border:1px solid var(--sns-line)"><span>Warm Cream</span><small>#FFF7ED</small></div><div class="swatch" style="background:#1F2937"><span>Ink</span><small>#1F2937</small></div></div></section>
+  <section class="grid md:grid-cols-2 gap-6"><div class="card p-6"><h2 class="font-display text-2xl font-bold mb-3">Typography</h2><p class="font-display text-4xl font-extrabold" style="color:var(--sns-green-dark)">Poppins Display</p><p class="mt-2" style="color:var(--sns-muted)">Inter for body text, forms, captions, and social media descriptions.</p><div class="mt-4 space-y-2"><div class="p-3 rounded-lg" style="background:#F0FFF4"><span class="font-display font-bold">Headline</span> — Poppins 700/800</div><div class="p-3 rounded-lg" style="background:#FFF7ED"><span class="font-semibold">Body</span> — Inter 400/500</div></div></div><div class="card p-6"><h2 class="font-display text-2xl font-bold mb-3">Social Media Branding</h2><p class="text-sm mb-4" style="color:var(--sns-muted)">Consistent templates for campaigns, impact stories, and donation drives.</p><div class="grid grid-cols-2 gap-3 text-xs"><a class="card p-3 hover:shadow-sm" href="https://www.facebook.com/standnstride" target="_blank"><strong>Facebook</strong><div style="color:var(--sns-muted)">Community updates</div></a><a class="card p-3 hover:shadow-sm" href="https://www.instagram.com/standnstride/" target="_blank"><strong>Instagram</strong><div style="color:var(--sns-muted)">Stories & reels</div></a><a class="card p-3 hover:shadow-sm" href="https://www.linkedin.com/company/standnstride/" target="_blank"><strong>LinkedIn</strong><div style="color:var(--sns-muted)">Partnerships</div></a><a class="card p-3 hover:shadow-sm" href="https://www.youtube.com/@standnstride" target="_blank"><strong>YouTube</strong><div style="color:var(--sns-muted)">Impact videos</div></a></div></div></section>
+  <section class="card p-6"><h2 class="font-display text-2xl font-bold mb-4">UI Components</h2><div class="flex flex-wrap gap-3"><button class="px-5 py-2.5 rounded-lg text-white font-semibold" style="background:var(--sns-green)">Donate Now</button><button class="px-5 py-2.5 rounded-lg font-semibold border" style="border-color:var(--sns-green);color:var(--sns-green)">Join as Volunteer</button><span class="px-3 py-1.5 rounded-full text-sm text-white" style="background:var(--sns-orange)">Campaign</span><span class="px-3 py-1.5 rounded-full text-sm" style="background:#F0FFF4;color:var(--sns-green-dark)">Education</span></div></section>
+</main>
+</body>
+</html>

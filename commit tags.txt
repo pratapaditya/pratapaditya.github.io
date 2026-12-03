@@ -1,0 +1,25 @@
+ snapshot-2026-11-29 
+
+ web project description page, header dropdowns, drawing list, UI polish (milestone)” (commit 2b40771).
+
+
+Tag: snapshot-2026-11-30-pager-widget
+
+
+ Commit: 297ed64 — checkpoint: web-stable-version-1
+
+Committed project code as 7eca2b0 with message checkpoint: responsive_v1 (31 files changed). Build log files (build.log–build8.log) were left untracked/uncommitted.
+
+
+Tag: responsive_v2
+
+
+ Commit: 661e255 — checkpoint: responsive_v2 (responsive tour, AI assistant, music asset, UI polish). Build log files (build.log–build12.log) were left untracked/uncommitted.
+
+
+Committed as checkpoint: responsive_v2.
+- 661e255 — code changes: 6 files, including the responsive tour rework, AI assistant cleanup, CSS polish, and public/assets/music/back_music.mp3
+- 3e711b6 — added the responsive_v2 entry to public/commit tags.txt
+
+
+Add visiter count number in contact us page in small font at bottom. default background music on when guide tour start and stop when tour end. in Design system model page closed fast and not vertically scrolled, correct it.

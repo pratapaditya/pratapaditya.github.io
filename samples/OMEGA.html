@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SECURE METERS | OMEGA - MIMIC Case Study &amp; Live Sample</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --brand-plum:#681347; --navy-slate:#273859; --periwinkle:#688ECC; --ice-blue:#93ACCF; --charcoal:#141215; --bg-tint:#F7F9FC; }
+        body { font-family:'Inter',sans-serif; background-color:#F7F9FC; color:#141215; }
+        .font-mono-num { font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums; }
+        .brand-card { background-color:#FFFFFF; border:1px solid rgba(147,172,207,0.48); box-shadow:0 1px 3px rgba(39,56,89,0.04); }
+        ::-webkit-scrollbar{width:5px;height:5px} ::-webkit-scrollbar-track{background:#F7F9FC} ::-webkit-scrollbar-thumb{background:#93ACCF;border-radius:3px} ::-webkit-scrollbar-thumb:hover{background:#688ECC}
+
+        /* ---- OMEGA network model (drag & drop symbol builder) ---- */
+        .om-btn{appearance:none;border:1px solid rgba(147,172,207,.7);background:#fff;color:#273859;border-radius:7px;padding:5px 10px;font:600 11px/1.2 'Inter',sans-serif;cursor:pointer;transition:background .18s,border-color .18s,transform .18s;white-space:nowrap}
+        .om-btn:hover{background:#F7F9FC;border-color:#688ECC;transform:translateY(-1px)}
+        .om-btn--accent{background:#681347;color:#fff;border-color:#681347}
+        .om-btn--accent:hover{background:#520f38;border-color:#520f38}
+        .om-btn.is-active{background:#273859;color:#fff;border-color:#273859}
+        .om-app{display:none;flex-direction:column;height:100vh;min-height:540px;background:#F7F9FC;color:#141215;overflow:hidden}
+        .om-app.is-active{display:flex}
+        .om-topbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 15px;background:#fff;border-bottom:1px solid rgba(147,172,207,.5)}
+        .om-brand{display:flex;align-items:center;gap:10px;min-width:0}
+        .om-brand-mark{width:32px;height:32px;flex:none;border-radius:9px;background:#681347;display:grid;place-items:center;color:#FFD230}
+        .om-brand strong{display:block;font-size:13px;font-weight:800;color:#681347;letter-spacing:-.01em}
+        .om-brand span{display:block;font-size:10px;color:rgba(39,56,89,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .om-top-actions{display:flex;align-items:center;gap:8px;flex:none}
+        .om-live-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:#dbeafe;color:#1d4ed8;font:700 10px/1 'Inter',sans-serif;letter-spacing:.04em}
+        .om-live-pill.is-paused{background:#fef3c7;color:#92400e}
+        .om-pulse{width:7px;height:7px;border-radius:50%;background:currentColor;animation:omPing 1.4s infinite}
+        .om-live-pill.is-paused .om-pulse{animation:none;opacity:.6}
+        @keyframes omPing{50%{opacity:.35;transform:scale(.7)}}
+        .om-body{flex:1;display:flex;min-height:0}
+        .om-palette,.om-inspector{flex:none;background:#fff;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+        .om-palette{width:172px;border-right:1px solid rgba(147,172,207,.5)}
+        .om-inspector{width:236px;border-left:1px solid rgba(147,172,207,.5)}
+        .om-panel-head{padding:10px 11px;border-bottom:1px solid rgba(147,172,207,.45);flex:none}
+        .om-panel-head strong{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#681347}
+        .om-panel-head small{display:block;margin-top:3px;font-size:9.5px;color:rgba(39,56,89,.75);line-height:1.35}
+        .om-palette-list{padding:9px;display:grid;gap:7px;overflow-y:auto;align-content:start}
+        .om-part{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:7px 8px;border:1px dashed rgba(104,142,204,.6);border-radius:8px;background:#F7F9FC;cursor:grab;transition:transform .16s,border-color .16s,background .16s}
+        .om-part:hover{background:#eef3fb;border-color:#681347;transform:translateX(2px)}
+        .om-part:active{cursor:grabbing}
+        .om-part svg{width:21px;height:21px;flex:none;color:#681347}
+        .om-part b{display:block;font-size:10.5px;font-weight:700;color:#273859}
+        .om-part small{display:block;font-size:9px;color:rgba(39,56,89,.65)}
+        .om-palette-foot{margin-top:auto;padding:9px 11px;border-top:1px solid rgba(147,172,207,.45);font-size:9.5px;line-height:1.5;color:rgba(39,56,89,.75)}
+        .om-stage{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+        .om-toolbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 11px;background:#fff;border-bottom:1px solid rgba(147,172,207,.45)}
+        .om-tools-left,.om-zoom{display:flex;align-items:center;gap:7px;min-width:0}
+        #omHint{font-size:10px;color:rgba(39,56,89,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .om-zoom button{width:26px;height:26px;padding:0;display:grid;place-items:center;font-size:14px}
+        .om-zoom #omFit{width:auto;padding:0 9px;font-size:10px}
+        #omZoomLabel{font:700 10px/1 'JetBrains Mono',monospace;color:#273859;min-width:38px;text-align:center}
+        .om-viewport{position:relative;flex:1;min-height:0;overflow:hidden;cursor:grab;background-color:#f3f7fc;background-image:linear-gradient(rgba(104,142,204,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(104,142,204,.16) 1px,transparent 1px);background-size:24px 24px}
+        .om-viewport.is-panning{cursor:grabbing}
+        .om-viewport.is-connect{cursor:crosshair}
+        .om-world{position:absolute;left:0;top:0;width:3000px;height:2000px;transform-origin:0 0;will-change:transform}
+        .om-links{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+        .om-link-base{fill:none;stroke:#93ACCF;stroke-width:3;opacity:.55}
+        .om-link-flow{fill:none;stroke:#681347;stroke-width:3;stroke-linecap:round;stroke-dasharray:4 12;animation:omFlow 1s linear infinite}
+        .om-link-pulse{fill:none;stroke:#FFD230;stroke-width:5;stroke-linecap:round;stroke-dasharray:2 58;animation:omFlow 1.9s linear infinite;opacity:.95}
+        .om-link.is-focus .om-link-base{stroke:#681347;opacity:.85}
+        @keyframes omFlow{to{stroke-dashoffset:-64}}
+        .om-draft{fill:none;stroke:#681347;stroke-width:2;stroke-dasharray:5 5;opacity:.7}
+        .om-node{position:absolute;width:132px;min-height:86px;box-sizing:border-box;padding:7px 9px;border:2px solid var(--om-color,#688ECC);border-radius:10px;background:#fff;box-shadow:0 5px 14px rgba(39,56,89,.12);cursor:grab;user-select:none;transition:box-shadow .16s,border-color .16s}
+        .om-node:hover{box-shadow:0 7px 20px rgba(39,56,89,.2)}
+        .om-node.is-selected{box-shadow:0 0 0 3px rgba(104,19,71,.18),0 7px 20px rgba(39,56,89,.18)}
+        .om-node.is-pending{box-shadow:0 0 0 4px rgba(255,210,48,.5)}
+        .om-node.is-dragging{cursor:grabbing;z-index:4}
+        .om-node.is-alert{border-color:#e11d48;background:#fff5f7;color:#be123c}
+        .om-node-top{display:flex;align-items:center;gap:5px}
+        .om-node-icon{display:inline-flex;color:var(--om-color,#688ECC)}
+        .om-node.is-alert .om-node-icon{color:#e11d48}
+        .om-node-icon svg{width:16px;height:16px}
+        .om-node-type{font:800 9px/1 'JetBrains Mono',monospace;letter-spacing:.06em;color:#273859;text-transform:uppercase}
+        .om-node-high{margin-left:auto;font:800 8px/1 'Inter',sans-serif;color:#be123c;background:#ffe4e6;border-radius:4px;padding:3px 4px}
+        .om-node-name{margin-top:4px;font:700 10.5px/1.2 'Inter',sans-serif;color:#273859;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .om-node-value{margin-top:3px;font:800 19px/1 'JetBrains Mono',monospace;color:var(--om-color,#688ECC);font-variant-numeric:tabular-nums}
+        .om-node.is-alert .om-node-value{color:#e11d48}
+        .om-node-value small{font-size:9px;margin-left:3px;color:rgba(39,56,89,.7)}
+        .om-node-sub{margin-top:4px;font:600 9px/1.2 'Inter',sans-serif;color:rgba(39,56,89,.7)}
+        .om-node-detail{display:none;margin-top:5px;padding-top:4px;border-top:1px dashed rgba(147,172,207,.65);font:500 8.5px/1.2 'JetBrains Mono',monospace;color:rgba(39,56,89,.85);white-space:nowrap}
+        .om-viewport.is-zoomed .om-node-detail{display:block}
+        .om-port{position:absolute;right:-7px;top:50%;transform:translateY(-50%);width:14px;height:14px;border-radius:50%;border:2px solid #fff;background:var(--om-color,#688ECC);box-shadow:0 0 0 1px var(--om-color,#688ECC);cursor:crosshair;padding:0}
+        .om-node.is-alert .om-port{background:#e11d48;box-shadow:0 0 0 1px #e11d48}
+        .om-statusbar{flex:none;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:5px 11px;background:#fff;border-top:1px solid rgba(147,172,207,.45);font:600 9.5px/1 'JetBrains Mono',monospace;color:rgba(39,56,89,.8)}
+        .om-statusbar b{color:#681347}
+        .om-statusbar .om-alert-count{color:#be123c}
+        .om-inspector-list{padding:9px;overflow-y:auto;display:grid;gap:8px;align-content:start}
+        .om-card{border:1px solid rgba(147,172,207,.6);border-left:3px solid var(--om-color,#688ECC);border-radius:8px;padding:8px;background:#F7F9FC}
+        .om-card.is-selected{border-color:#681347;box-shadow:0 0 0 2px rgba(104,19,71,.1)}
+        .om-card.is-alert{border-color:#e11d48;border-left-color:#e11d48;background:#fff5f7}
+        .om-card-head{display:flex;align-items:center;gap:6px;min-width:0}
+        .om-card-dot{width:8px;height:8px;border-radius:50%;flex:none}
+        .om-card-head strong{font-size:10.5px;color:#273859;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .om-card-val{margin-left:auto;font:800 12px/1 'JetBrains Mono',monospace;color:#273859}
+        .om-card.is-alert .om-card-val{color:#e11d48}
+        .om-card-row{display:flex;align-items:center;gap:7px;margin-top:6px}
+        .om-card-row label{font:600 9px/1 'Inter',sans-serif;color:rgba(39,56,89,.8);min-width:44px}
+        .om-card-row input[type=color]{width:26px;height:20px;padding:0;border:1px solid rgba(147,172,207,.7);border-radius:4px;background:#fff;cursor:pointer}
+        .om-card-row input[type=range]{flex:1;min-width:0;height:4px;accent-color:#681347;cursor:pointer}
+        .om-card.is-alert input[type=range]{accent-color:#e11d48}
+        .om-card-row output{font:700 9px/1 'JetBrains Mono',monospace;color:#273859;min-width:25px;text-align:right}
+        .om-card-del{margin-top:6px;padding:2px 7px;border:1px solid rgba(225,29,72,.35);border-radius:5px;background:#fff;color:#be123c;font:700 9px/1.4 'Inter',sans-serif;cursor:pointer}
+        .om-card-del:hover{background:#ffe4e6}
+        .om-empty-note{margin:4px;font-size:10.5px;line-height:1.6;color:rgba(39,56,89,.75)}
+        @media (max-width:900px){.om-palette{width:132px}.om-inspector{width:190px}#omHint{display:none}}
+        @media (max-width:767px){
+            .om-topbar{flex-wrap:wrap;padding:8px 10px;gap:8px}
+            .om-top-actions{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;justify-content:flex-start;width:100%}
+            .om-top-actions > *{flex:0 0 auto}
+            .om-body{flex-direction:column;min-height:0}
+            .om-palette,.om-inspector{width:100%;max-height:180px;border-right:0;border-left:0;border-bottom:1px solid rgba(147,172,207,.5)}
+            .om-inspector{border-top:1px solid rgba(147,172,207,.5);border-bottom:0;max-height:220px}
+            .om-palette-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+            .om-stage{min-height:52vh}
+            .om-toolbar{flex-wrap:wrap}
+            .om-viewport{min-height:320px}
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#F7F9FC] text-[#141215] select-none">
+    <div id="dashboardView" class="flex flex-col min-h-screen">
+    <header class="bg-white border-b border-[#93ACCF]/45 px-4 lg:px-6 py-2 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3.5">
+            <div class="flex items-center gap-2.5 pr-1">
+                <svg class="w-9 h-9 shrink-0" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Secure Meters Logo"><path d="M58 14C78 14 93 23 92 41C91.5 48.5 89.2 55.5 86.5 61.5C94.5 58.2 101.8 53.5 108 47.5C101 73.5 78.5 94 49 95.5C44.5 95.8 40 95.3 36 94.5C41.5 92.5 46.5 89.8 50.8 86.5C32.5 85.2 17.5 76.2 11 63.5C17.8 66.8 25.2 68.8 32.8 69.5C21.5 62.5 13.8 51.8 11.2 39.2C24.5 48.2 41.5 53.5 59.5 54.2C64.2 44.5 67.5 34.5 66.8 25.5C66.2 19.5 62.5 16 58 14Z" fill="#681347"/></svg>
+                <div class="leading-none"><div class="text-[17px] font-extrabold tracking-tight text-[#681347]">SECURE</div><div class="text-[9.5px] font-bold tracking-[0.22em] text-[#273859] uppercase mt-0.5">METERS</div></div>
+            </div>
+            <div class="h-7 w-px bg-[#93ACCF]/50 hidden sm:block"></div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-sm sm:text-base font-bold text-[#273859] tracking-tight">OMEGA - MIMIC</h1>
+                    <span id="liveStreamBadge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700"><span id="liveDot" class="w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping"></span><span id="liveStreamText">LIVE EMS FEED (2.5s)</span></span>
+                </div>
+                <p class="text-[11px] text-[#273859]/75 hidden sm:block">Real-Time Energy Management, MIMIC Visualization &amp; Multi-Utility Monitoring</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center bg-[#F7F9FC] border border-[#93ACCF]/60 rounded-lg px-2.5 py-1.5">
+                <label for="zoneSelect" class="text-[11px] text-[#273859]/75 mr-1.5 font-medium">Zone:</label>
+                <select id="zoneSelect" class="bg-transparent text-xs font-semibold text-[#273859] focus:outline-none cursor-pointer"><option value="la— selected>Plant Bus | Line-A</option><option value="lb">Plant Bus | Line-B</option><option value="lc">Plant Bus | Line-C</option></select>
+            </div>
+            <button id="openCaseStudyModalBtn" class="bg-white hover:bg-[#F7F9FC] text-[#273859] border border-[#688ECC] text-xs font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer"><svg class="w-3.5 h-3.5 text-[#681347]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg><span>About Project</span></button>
+            <button id="openNetworkViewBtn" class="bg-white hover:bg-[#F7F9FC] text-[#681347] border border-[#681347] text-xs font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer" title="Open drag & drop meter network model"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M6.7 7.4L10.6 16M17.3 7.4L13.4 16M7 6h10"/></svg><span>Network Model</span></button>
+            <button id="toggleLiveBtn" class="bg-[#681347] hover:bg-[#520f38] text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                <svg id="pauseIcon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6 4a1 1 0 011 1v10a1 1 0 11-2 0V5a1 1 0 011-1zm7 0a1 1 0 011 1v10a1 1 0 11-2 0V5a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+                <svg id="playIcon" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" clip-rule="evenodd"/></svg>
+                <span id="toggleLiveLabel">Pause Live</span>
+            </button>
+        </div>
+    </header>
+    <div class="bg-white border-b border-[#93ACCF]/40 px-4 lg:px-6 py-1.5 flex items-center justify-between gap-3 shrink-0 overflow-x-auto">
+        <div class="flex items-center gap-2 shrink-0"><span class="text-[11px] font-bold uppercase tracking-wider text-[#273859]">OMEGA EMS FEED:</span></div>
+        <div id="notificationFeed" class="flex items-center gap-2.5 flex-1 min-w-max"></div>
+    </div>
+    <main class="flex-1 p-3 lg:px-6 lg:py-3 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:overflow-hidden">
+        <div class="lg:col-span-8 flex flex-col gap-3 lg:overflow-hidden">
+            <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 shrink-0">
+                <div class="brand-card rounded-xl p-2.5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between"><span class="text-[10.5px] font-bold uppercase tracking-wider text-[#273859]">Energy Efficiency</span><span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-blue-100 text-blue-700">OPTIMAL</span></div>
+                    <div class="my-1 flex items-baseline gap-1.5"><span id="k1" class="text-xl lg:text-2xl font-extrabold font-mono-num text-[#141215]">94.2</span><span class="text-[11px] font-bold text-[#273859]">%</span><span id="d1" class="text-[11px] font-mono-num font-bold text-[#681347] ml-auto">+0.8%</span></div>
+                    <div class="flex items-center justify-between text-[10.5px] text-[#273859]/80 pt-1 border-t border-[#93ACCF]/30"><span>Target</span><span id="f1" class="font-mono-num font-bold text-[#273859]">95.0%</span></div>
+                </div>
+                <div class="brand-card rounded-xl p-2.5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between"><span class="text-[10.5px] font-bold uppercase tracking-wider text-[#273859]">Live Load</span><span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-blue-100 text-blue-700">STABLE</span></div>
+                    <div class="my-1 flex items-baseline gap-1.5"><span id="k2" class="text-xl lg:text-2xl font-extrabold font-mono-num text-[#141215]">2.84</span><span class="text-[11px] font-bold text-[#273859]">MW</span><span id="d2" class="text-[11px] font-mono-num font-bold text-[#681347] ml-auto">2.90 MW sched</span></div>
+                    <div class="flex items-center justify-between text-[10.5px] text-[#273859]/80 pt-1 border-t border-[#93ACCF]/30"><span>Power Factor</span><span id="f2" class="font-mono-num font-bold text-[#273859]">0.98</span></div>
+                </div>
+                <div class="brand-card rounded-xl p-2.5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between"><span class="text-[10.5px] font-bold uppercase tracking-wider text-[#273859]">Active Alarms</span><span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-amber-100 text-amber-800">ADVISORY</span></div>
+                    <div class="my-1 flex items-baseline gap-1.5"><span id="k3" class="text-xl lg:text-2xl font-extrabold font-mono-num text-[#141215]">4</span><span id="d3" class="text-[11px] font-mono-num font-bold text-[#681347] ml-auto">2 acknowledged</span></div>
+                    <div class="flex items-center justify-between text-[10.5px] text-[#273859]/80 pt-1 border-t border-[#93ACCF]/30"><span>Critical</span><span id="f3" class="font-mono-num font-bold text-[#273859]">0</span></div>
+                </div>
+                <div class="brand-card rounded-xl p-2.5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between"><span class="text-[10.5px] font-bold uppercase tracking-wider text-[#273859]">Cost Savings</span><span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#681347]/10 text-[#681347]">SAVINGS</span></div>
+                    <div class="my-1 flex items-baseline gap-1.5"><span id="k4" class="text-xl lg:text-2xl font-extrabold font-mono-num text-[#141215]">₹ 1.24 Cr</span><span id="d4" class="text-[11px] font-mono-num font-bold text-[#681347] ml-auto">Month-to-date</span></div>
+                    <div class="flex items-center justify-between text-[10.5px] text-[#273859]/80 pt-1 border-t border-[#93ACCF]/30"><span>Demand Response</span><span id="f4" class="font-mono-num font-bold text-[#273859]">Active</span></div>
+                </div>
+            </section>
+            <section class="grid grid-cols-1 md:grid-cols-12 gap-3 lg:h-[43%] min-h-[215px] shrink-0">
+                <div class="md:col-span-7 brand-card rounded-xl p-3 flex flex-col min-h-0 overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 shrink-0">
+                        <div><h2 class="text-xs sm:text-sm font-bold text-[#273859]">Scheduled vs. Actual Energy Load (MW) &amp; PF/Frequency</h2><p class="text-[10.5px] text-[#273859]/70">Real-time EMS telemetry across 16 consecutive intervals</p></div>
+                        <div class="flex items-center gap-3 text-[10.5px] font-medium text-[#273859]"><span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#688ECC] inline-block"></span>Load MW</span><span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-[#681347] inline-block"></span>PF %</span></div>
+                    </div>
+                    <div class="relative flex-1 w-full min-h-[155px]"><canvas id="chart1"></canvas></div>
+                </div>
+                <div class="md:col-span-5 brand-card rounded-xl p-3 flex flex-col min-h-0 overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 shrink-0">
+                        <div><h2 class="text-xs sm:text-sm font-bold text-[#273859]">Alarm &amp; Savings by Line (₹ Thousands)</h2><p class="text-[10.5px] text-[#273859]/70">Savings (+) vs. penalty (-) per monitoring line</p></div>
+                    </div>
+                    <div class="relative flex-1 w-full min-h-[155px]"><canvas id="chart2"></canvas></div>
+                </div>
+            </section>
+            <section class="flex-1 brand-card rounded-xl p-3 flex flex-col min-h-[175px]">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2 shrink-0">
+                    <div class="flex items-center gap-2"><h2 class="text-xs sm:text-sm font-bold text-[#273859]">Live MIMIC Energy &amp; Alarm Ledger</h2><span class="hidden sm:inline-block text-[10px] font-mono-num font-semibold px-2 py-0.5 rounded bg-[#F7F9FC] text-[#273859] border border-[#93ACCF]/50">EMS / MIMIC Compliant</span></div>
+                    <div class="flex items-center gap-1.5"><span class="text-[10.5px] text-[#273859]/75 font-mono-num">Filter:</span><select id="statusFilter" class="bg-[#F7F9FC] border border-[#93ACCF]/60 rounded px-2 py-0.5 text-[11px] font-semibold text-[#273859] focus:outline-none cursor-pointer"><option value="ALL">All Records</option><option value="ACTIVE">Active / Normal</option><option value="PENDING">Pending</option><option value="ALERT">Alert</option></select></div>
+                </div>
+                <div class="overflow-auto flex-1 rounded-lg border border-[#93ACCF]/40">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead class="bg-[#273859] text-white uppercase text-[10px] tracking-wider sticky top-0 z-10"><tr><th class="py-1.5 px-2.5">Node ID</th><th class="py-1.5 px-2.5">Line</th><th class="py-1.5 px-2.5">Load (kW)</th><th class="py-1.5 px-2.5 text-right">PF</th><th class="py-1.5 px-2.5 text-right">Freq (Hz)</th><th class="py-1.5 px-2.5 text-right">Alarm</th><th class="py-1.5 px-2.5 text-right">Cost (₹)</th><th class="py-1.5 px-2.5 text-center">Status</th></tr></thead>
+                        <tbody id="dataTableBody" class="divide-y divide-[#93ACCF]/30 font-mono-num text-[#141215] bg-white"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+        <aside class="lg:col-span-4 brand-card rounded-xl p-3.5 flex flex-col justify-between lg:overflow-y-auto bg-white">
+            <div class="space-y-3">
+                <div class="border-b border-[#93ACCF]/40 pb-2.5">
+                    <div class="flex items-center justify-between gap-2 mb-1"><span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#681347] text-white">Project Case Study</span><span class="text-[11px] font-mono-num font-bold text-[#273859]">2019 – 2020</span></div>
+                    <h2 class="text-base font-extrabold text-[#273859] tracking-tight">OMEGA - MIMIC</h2>
+                    <p class="text-[11.5px] leading-relaxed text-[#141215]/85 mt-1">Web-based Energy Management. Web based state-of-the-art real-time data acquisition, monitoring &amp; software for effective management of electrical systems by any electrical (electricity) and/or non-electrical (heat, water &amp; gas) business user in an industry.</p>
+                </div>
+                <div>
+                    <h3 class="text-[10.5px] font-bold uppercase tracking-wider text-[#681347] mb-1.5">Overview</h3>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="bg-[#F7F9FC] border border-[#93ACCF]/40 rounded-lg px-2.5 py-1.5"><span class="text-[10px] text-[#273859]/70 block">Year</span><span class="font-bold font-mono-num text-[#273859]">2019 – 2020</span></div>
+                        <div class="bg-[#F7F9FC] border border-[#93ACCF]/40 rounded-lg px-2.5 py-1.5"><span class="text-[10px] text-[#273859]/70 block">Type &amp; Category</span><span class="font-bold text-[#273859]">In-house • Web Project</span></div>
+                        <div class="bg-[#F7F9FC] border border-[#93ACCF]/40 rounded-lg px-2.5 py-1.5"><span class="text-[10px] text-[#273859]/70 block">Team Size</span><span class="font-bold font-mono-num text-[#273859]">8 Members</span></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1.5"><h3 class="text-[10.5px] font-bold uppercase tracking-wider text-[#681347]">Contribution &amp; Tech Stack</h3><span class="text-[10px] font-semibold text-[#273859]">UI Developer | Theme Designer | Template Developer | Common UI Error Debugger</span></div>
+                    <div class="flex flex-wrap gap-1.5"><span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#273859] text-white">ASP.NET</span><span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#688ECC]/20 text-[#273859] border border-[#688ECC]/40">HTML5</span><span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#688ECC]/20 text-[#273859] border border-[#688ECC]/40">CSS3</span><span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#688ECC]/20 text-[#273859] border border-[#688ECC]/40">JavaScript</span><span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#688ECC]/20 text-[#273859] border border-[#688ECC]/40">jQuery</span><span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#688ECC]/20 text-[#273859] border border-[#688ECC]/40">Angular 4</span><span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#688ECC]/20 text-[#273859] border border-[#688ECC]/40">D3.js</span><span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#688ECC]/20 text-[#273859] border border-[#688ECC]/40">Fabric.js</span><span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#688ECC]/20 text-[#273859] border border-[#688ECC]/40">jsPlumb</span></div>
+                </div>
+                <div>
+                    <h3 class="text-[10.5px] font-bold uppercase tracking-wider text-[#681347] mb-1.5">Key Achievements</h3>
+                    <ul class="space-y-1.5 text-[11.5px] text-[#141215]">
+                        <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#681347] mt-1.5 shrink-0"></span><span>Designed a modern UI for the admin panel.</span></li>
+                        <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#681347] mt-1.5 shrink-0"></span><span>Implemented template repository for other backend developers.</span></li>
+                        <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#688ECC] mt-1.5 shrink-0"></span><span>Explored multiple libraries for UI enhancements.</span></li>
+                        <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#688ECC] mt-1.5 shrink-0"></span><span>Designed and managed themes.</span></li>
+                        <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#273859] mt-1.5 shrink-0"></span><span>Resolved common UI errors and provided training.</span></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-[10.5px] font-bold uppercase tracking-wider text-[#681347] mb-1.5">Core Learnings &amp; UX Methods</h3>
+                    <div class="flex flex-wrap gap-1.5"><span class="px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-[#F7F9FC] text-[#273859] border border-[#93ACCF]/60">Teamwork</span><span class="px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-[#F7F9FC] text-[#273859] border border-[#93ACCF]/60">Debugging</span><span class="px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-[#F7F9FC] text-[#273859] border border-[#93ACCF]/60">Work Performance</span><span class="px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-[#F7F9FC] text-[#273859] border border-[#93ACCF]/60">Task Management</span></div>
+                </div>
+            </div>
+        </aside>
+    </main>
+    <footer class="bg-white border-t border-[#93ACCF]/40 px-4 lg:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#273859]/75 shrink-0 mt-auto">
+        <div class="flex items-center gap-2"><span class="font-bold text-[#681347]">SECURE METERS</span><span class="text-[#93ACCF]">•</span><span>OMEGA-MIMIC Real-Time Energy Management Monitor</span></div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold text-amber-900 bg-amber-100 border border-amber-300 shadow-sm"><svg class="w-3.5 h-3.5 text-amber-600 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>Disclaimer: Dummy Project Screen • Simulated Telemetry Data</span>
+    </footer>
+    </div>
+
+    <section id="networkView" class="om-app" aria-label="OMEGA meter network model">
+        <div class="om-topbar">
+            <div class="om-brand">
+                <span class="om-brand-mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg></span>
+                <div><strong>OMEGA MIMIC · NETWORK MODEL</strong><span>Drag symbols from the left · connect ports · zoom to inspect live meter parameters</span></div>
+            </div>
+            <div class="om-top-actions">
+                <span class="om-live-pill" id="omLivePill"><span class="om-pulse" aria-hidden="true"></span><span id="omLiveLabel">LIVE TELEMETRY</span></span>
+                <button type="button" class="om-btn" id="omLiveBtn">Pause</button>
+                <button type="button" class="om-btn" id="omResetBtn">Reset demo</button>
+                <button type="button" class="om-btn" id="omBackBtn">← Dashboard</button>
+            </div>
+        </div>
+        <div class="om-body">
+            <aside class="om-palette" aria-label="Component palette">
+                <div class="om-panel-head"><strong>Components</strong><small>Drag onto the canvas or click to place</small></div>
+                <div class="om-palette-list" id="omPalette"></div>
+                <div class="om-palette-foot">Tip: drag the <b>round port</b> on a symbol onto another symbol to draw an animated connection.</div>
+            </aside>
+            <div class="om-stage">
+                <div class="om-toolbar">
+                    <div class="om-tools-left">
+                        <button type="button" class="om-btn om-btn--accent" id="omConnectBtn" aria-pressed="false">Connect</button>
+                        <span id="omHint">Drag a component · drag its right port to connect · wheel to zoom</span>
+                    </div>
+                    <div class="om-zoom">
+                        <button type="button" class="om-btn" id="omZoomOut" aria-label="Zoom out">−</button>
+                        <span id="omZoomLabel">100%</span>
+                        <button type="button" class="om-btn" id="omZoomIn" aria-label="Zoom in">+</button>
+                        <button type="button" class="om-btn" id="omFit">Fit</button>
+                    </div>
+                </div>
+                <div class="om-viewport" id="omViewport" aria-label="Network stage canvas">
+                    <div class="om-world" id="omWorld">
+                        <svg class="om-links" id="omLinks" width="3000" height="2000" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <g id="omLinkGroup"></g>
+                            <path id="omDraft" class="om-draft" d="" />
+                        </svg>
+                        <div id="omNodes"></div>
+                    </div>
+                </div>
+                <div class="om-statusbar">
+                    <span>Symbols <b id="omNodeCount">0</b></span>
+                    <span>Connections <b id="omLinkCount">0</b></span>
+                    <span class="om-alert-count">High (&gt;50) <b id="omAlertCount">0</b></span>
+                    <span id="omModeText">Ready</span>
+                </div>
+            </div>
+            <aside class="om-inspector" aria-label="Meter settings">
+                <div class="om-panel-head"><strong>Meter settings</strong><small>Live 0–100 parameter · above 50 turns red</small></div>
+                <div class="om-inspector-list" id="omInspector"></div>
+            </aside>
+        </div>
+    </section>
+
+    <div id="caseStudyModal" class="fixed inset-0 z-50 hidden bg-[#141215]/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+        <div class="bg-white border border-[#93ACCF] rounded-2xl max-w-2xl w-full p-5 shadow-xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between border-b border-[#93ACCF]/40 pb-3 mb-4">
+                <div><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#681347] text-white">Secure Meters • In-house • Web Project (2019 – 2020)</span><h2 class="text-lg font-extrabold text-[#273859] mt-1.5">OMEGA-MIMIC — Real-Time EMS &amp; MIMIC Visualization UX</h2></div>
+                <button id="closeCaseStudyModalBtn" class="text-[#273859] hover:text-[#681347] p-1 rounded-lg cursor-pointer" aria-label="Close modal"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
+            </div>
+            <div class="space-y-4 text-xs text-[#141215]">
+                <div class="bg-[#F7F9FC] border border-[#93ACCF]/50 rounded-xl p-3.5"><h4 class="font-bold text-[#681347] uppercase tracking-wider text-[10.5px] mb-1">Project Context</h4><p class="leading-relaxed text-[#141215]/90">OMEGA-MIMIC needed web-based real-time data acquisition and monitoring for electrical and non-electrical utilities (electricity, heat, water, gas). The UX had to support MIMIC visualization and dense EMS data for industrial users.</p></div>
+            </div>
+            <div class="mt-5 pt-3 border-t border-[#93ACCF]/40 flex justify-end"><button id="modalDoneBtn" class="bg-[#681347] hover:bg-[#520f38] text-white font-semibold text-xs px-4 py-2 rounded-lg cursor-pointer">Back to Live Dashboard</button></div>
+        </div>
+    </div>
+    <script>
+    (function(){
+        var zonesData = {"la":{"k1":"94.2","d1":"+0.8%","k2":"2.84","d2":"2.90 MW sched","f2":"0.98","k3":"4","d3":"2 acknowledged","f3":"0","k4":"₹ 1.24 Cr","d4":"Month-to-date","f4":"Active","flowBase":2.84,"revBase":1.24,"pend":4,"conv":94.2},"lb":{"k1":"93.1","d1":"+0.4%","k2":"2.46","d2":"2.52 MW sched","f2":"0.96","k3":"6","d3":"3 acknowledged","f3":"1","k4":"₹ 0.98 Cr","d4":"Month-to-date","f4":"Active","flowBase":2.46,"revBase":0.98,"pend":6,"conv":93.1},"lc":{"k1":"95.0","d1":"+1.1%","k2":"3.12","d2":"3.15 MW sched","f2":"0.99","k3":"2","d3":"1 acknowledged","f3":"0","k4":"₹ 1.46 Cr","d4":"Month-to-date","f4":"Active","flowBase":3.12,"revBase":1.46,"pend":2,"conv":95}};
+        var zoneKeys = Object.keys(zonesData);
+        var currentZone = zoneKeys[0];
+        var isLive = true;
+        var tick = 0;
+        var labels = ['T-16','T-15','T-14','T-13','T-12','T-11','T-10','T-9','T-8','T-7','T-6','T-5','T-4','T-3','T-2','T-1'];
+        var base = zonesData[currentZone];
+        var seriesA = labels.map(function(_,i){ return +(base.flowBase * (0.92 + i*0.006 + Math.random()*0.01)).toFixed(1); });
+        var seriesB = labels.map(function(_,i){ return +(base.conv * (0.985 + i*0.001 + Math.random()*0.002)).toFixed(2); });
+        var barData = [base.pend*1.4, base.pend*1.2, base.pend, base.flowBase*1.1].map(function(v){return Math.round(v);});
+        var chart1 = new Chart(document.getElementById('chart1').getContext('2d'),{
+            type:'bar', data:{ labels:labels.slice(), datasets:[
+                {type:'bar', label:'Load MW', data:seriesA.slice(), backgroundColor:'#688ECC', borderColor:'#273859', borderWidth:1, borderRadius:4, yAxisID:'y'},
+                {type:'line', label:'PF %', data:seriesB.slice(), borderColor:'#681347', backgroundColor:'rgba(104,19,71,0.1)', borderWidth:2.5, pointRadius:2, pointBackgroundColor:'#681347', tension:0.3, yAxisID:'y1'}
+            ]},
+            options:{responsive:true,maintainAspectRatio:false,animation:{duration:350},interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{backgroundColor:'#273859',borderColor:'#93ACCF',borderWidth:1}},scales:{x:{grid:{display:false},ticks:{color:'#273859',font:{size:10,family:'JetBrains Mono'}}},y:{type:'linear',position:'left',grid:{color:'rgba(147,172,207,0.25)'},ticks:{color:'#273859',font:{size:10,family:'JetBrains Mono'}}},y1:{type:'linear',position:'right',grid:{drawOnChartArea:false},ticks:{color:'#681347',font:{size:10,family:'JetBrains Mono'}}}}}
+        });
+        var chart2 = new Chart(document.getElementById('chart2').getContext('2d'),{
+            type:'bar', data:{ labels:['Stage 1','Stage 2','Stage 3','Stage 4'], datasets:[{label:'Value', data:barData.slice(), backgroundColor:['#93ACCF','#688ECC','#273859','#681347'], borderRadius:4}]},
+            options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,animation:{duration:350},plugins:{legend:{display:false},tooltip:{backgroundColor:'#273859'}},scales:{x:{grid:{color:'rgba(147,172,207,0.25)'},ticks:{color:'#273859',font:{size:10,family:'JetBrains Mono'}}},y:{grid:{display:false},ticks:{color:'#273859',font:{size:10,weight:'600'}}}}}
+        });
+        function fmt(n){ return Number(n).toLocaleString('en-IN'); }
+        function setText(id,val){ var el=document.getElementById(id); if(el) el.textContent=val; }
+        function applyZone(z){
+            var d=zonesData[z]; if(!d) return;
+            ['k1','d1','f1','k2','d2','f2','k3','d3','f3','k4','d4','f4'].forEach(function(k){ if(d[k]!==undefined) setText(k,d[k]); });
+            base=d;
+            for(var i=0;i<seriesA.length;i++){ seriesA[i]=+(d.flowBase*(0.92+i*0.006+Math.random()*0.01)).toFixed(1); seriesB[i]=+(d.conv*(0.985+i*0.001+Math.random()*0.002)).toFixed(2); }
+            barData[0]=Math.round(d.pend*1.4); barData[1]=Math.round(d.pend*1.2); barData[2]=Math.round(d.pend); barData[3]=Math.round(d.flowBase*1.1);
+            chart1.data.datasets[0].data=seriesA; chart1.data.datasets[1].data=seriesB;
+            chart2.data.datasets[0].data=barData; chart1.update(); chart2.update(); renderTable();
+        }
+        function renderNotifs(){
+            var feed=document.getElementById('notificationFeed'); var t=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+            var html='';
+            html+='<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-700 border border-red-200"><span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>ALERT: Threshold anomaly detected on 1 monitored node — operator review required</span>';
+            html+='<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>PENDING: '+fmt(base.pend)+' records awaiting verification / action queue</span>';
+            html+='<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700 border border-blue-200"><span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>SYNCED: Live telemetry refreshed • '+t+'</span>';
+            feed.innerHTML=html;
+        }
+        function statusBadge(st){
+            if(st==='ACTIVE') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100 text-blue-700">Normal</span>';
+            if(st==='PENDING') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">Pending</span>';
+            return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-100 text-red-700">Alert</span>';
+        }
+        function renderTable(){
+            var filter=document.getElementById('statusFilter').value;
+            var statuses=['ACTIVE','ACTIVE','PENDING','ALERT','ACTIVE','ACTIVE'];
+            var names=['North Sector','Central Sector','West Sector','East Sector','South Sector','Metro Sector'];
+            var tb=document.getElementById('dataTableBody'); tb.innerHTML='';
+            var colCount = 8;
+            for(var i=0;i<6;i++){
+                var st=statuses[i]; if(filter!=='ALL' && st!==filter) continue;
+                var cls=i===0?'bg-[#688ECC]/10 hover:bg-[#688ECC]/20 transition':'hover:bg-[#F7F9FC] transition';
+                var v1=(base.flowBase*(0.95+Math.random()*0.1)).toFixed(1);
+                var v2=(base.conv*(0.98+Math.random()*0.03)).toFixed(2);
+                var v3=(base.pend*(0.1+Math.random()*0.3)).toFixed(0);
+                var v4=(base.revBase*100000*(0.8+Math.random()*0.4)).toFixed(0);
+                var row='<tr class="'+cls+'">';
+                row+='<td class="py-1.5 px-2.5 font-bold text-[#273859]">OMEGA-'+(1001+i)+'</td>';
+                row+='<td class="py-1.5 px-2.5 font-sans font-medium text-[#141215]">'+names[i]+'</td>';
+                row+='<td class="py-1.5 px-2.5 text-[#273859]/80">'+zonesData[currentZone].k1+'</td>';
+                row+='<td class="py-1.5 px-2.5 text-right">'+fmt(v1)+'</td>';
+                row+='<td class="py-1.5 px-2.5 text-right">'+v2+'</td>';
+                row+='<td class="py-1.5 px-2.5 text-right">'+fmt(v3)+'</td>';
+                if(colCount>7) row+='<td class="py-1.5 px-2.5 text-right">'+(2+Math.random()*3).toFixed(2)+'</td>';
+                row+='<td class="py-1.5 px-2.5 text-right font-bold text-[#681347]">₹ '+fmt(v4)+'</td>';
+                row+='<td class="py-1.5 px-2.5 text-center">'+statusBadge(st)+'</td>';
+                row+='</tr>';
+                tb.innerHTML+=row;
+            }
+        }
+        function liveTick(){
+            if(!isLive) return; tick++;
+            var d=zonesData[currentZone];
+            var nextA=+(d.flowBase*(0.96+Math.random()*0.08)).toFixed(1);
+            var nextB=+(d.conv*(0.995+Math.random()*0.01)).toFixed(2);
+            seriesA.push(nextA); seriesA.shift();
+            seriesB.push(nextB); seriesB.shift();
+            barData[2]=Math.max(0, barData[2] + (Math.random()>0.6?1:-1));
+            barData[3]=Math.max(0, barData[3] + Math.round((Math.random()-0.4)*8));
+            chart1.data.datasets[0].data=seriesA; chart1.data.datasets[1].data=seriesB;
+            chart2.data.datasets[0].data=barData;
+            chart1.update('none'); chart2.update('none');
+            // animate a KPI
+            var k2=document.getElementById('k2'); if(k2){ var cur=parseFloat(String(k2.textContent).replace(/[^0-9.-]/g,'')); if(!isNaN(cur)){ var delta=(Math.random()-0.5)*(cur*0.003+0.2); var nv=cur+delta; var parts=String(k2.textContent); if(parts.indexOf('₹')>-1) k2.textContent='₹ '+nv.toFixed(2)+' Cr'; else if(parts.indexOf(',')>-1) k2.textContent=fmt(nv.toFixed(0)); else k2.textContent=nv.toFixed(1); } }
+            renderNotifs(); renderTable();
+        }
+        document.getElementById('toggleLiveBtn').addEventListener('click',function(){
+            isLive=!isLive;
+            document.getElementById('toggleLiveLabel').textContent=isLive?'Pause Live':'Resume Live';
+            document.getElementById('pauseIcon').classList.toggle('hidden',!isLive);
+            document.getElementById('playIcon').classList.toggle('hidden',isLive);
+            var b=document.getElementById('liveStreamBadge'),dot=document.getElementById('liveDot'),txt=document.getElementById('liveStreamText');
+            if(isLive){ b.className='hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700'; dot.className='w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping'; txt.textContent='LIVE EMS FEED (2.5s)'; }
+            else { b.className='hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800'; dot.className='w-1.5 h-1.5 rounded-full bg-amber-500'; txt.textContent='LIVE FEED PAUSED'; }
+        });
+        document.getElementById('zoneSelect').addEventListener('change',function(e){ currentZone=e.target.value; applyZone(currentZone); renderNotifs(); });
+        document.getElementById('statusFilter').addEventListener('change',renderTable);
+        var modal=document.getElementById('caseStudyModal');
+        document.getElementById('openCaseStudyModalBtn').addEventListener('click',function(){ modal.classList.remove('hidden'); });
+        document.getElementById('closeCaseStudyModalBtn').addEventListener('click',function(){ modal.classList.add('hidden'); });
+        document.getElementById('modalDoneBtn').addEventListener('click',function(){ modal.classList.add('hidden'); });
+        modal.addEventListener('click',function(e){ if(e.target===modal) modal.classList.add('hidden'); });
+        renderNotifs(); renderTable(); setInterval(liveTick,2500);
+    })();
+    </script>
+
+    <script>
+    (function(){
+        'use strict';
+        var NODE_W = 132, NODE_H = 86;
+        var icon = function(paths){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>'; };
+        var gaugeIcon = icon('<circle cx="12" cy="12" r="9"/><path d="M12 12l4.2-4.2"/><path d="M7 17h10"/>');
+
+        var PARTS = {
+            source:      { label:'Grid Source',    short:'SOURCE', code:'GS', kind:'source', color:'#273859', icon:icon('<path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/>') },
+            transformer: { label:'Transformer',    short:'TRANS',  code:'TR', kind:'node',   color:'#681347', icon:icon('<path d="M4 8h16M4 12h16M4 16h16"/><path d="M8 4v16M16 4v16"/>') },
+            meterEnergy: { label:'Energy Meter',   short:'ENERGY', code:'EM', kind:'meter',  color:'#688ECC', icon:gaugeIcon },
+            meterVoltage:{ label:'Voltage Meter',  short:'VOLT',   code:'VM', kind:'meter',  color:'#0e7490', icon:icon('<circle cx="12" cy="12" r="9"/><path d="M8 8l4 8 4-8"/>') },
+            meterCurrent:{ label:'Current Meter',  short:'CURRENT',code:'CM', kind:'meter',  color:'#b45309', icon:icon('<circle cx="12" cy="12" r="9"/><path d="M13 7l-4 5h5l-3 5"/>') },
+            meterPower:  { label:'Power Meter',    short:'POWER',  code:'PM', kind:'meter',  color:'#4d7c0f', icon:icon('<circle cx="12" cy="12" r="9"/><path d="M12 6v12M7 10h10M8 15h8"/>') },
+            load:        { label:'Load / Feeder',  short:'LOAD',   code:'LD', kind:'node',   color:'#475569', icon:icon('<path d="M3 20h18M5 20V9l7-5 7 5v11"/><path d="M9 20v-5h6v5"/>') },
+            breaker:     { label:'Circuit Breaker',short:'BREAKER',code:'BR', kind:'node',   color:'#be123c', icon:icon('<path d="M4 12h5M15 12h5"/><circle cx="12" cy="12" r="2"/><path d="M13 11l5-5"/>') }
+        };
+
+        var dashboardView = document.getElementById('dashboardView');
+        var networkView   = document.getElementById('networkView');
+        var viewport      = document.getElementById('omViewport');
+        var world         = document.getElementById('omWorld');
+        var nodesEl       = document.getElementById('omNodes');
+        var linkGroup     = document.getElementById('omLinkGroup');
+        var draft         = document.getElementById('omDraft');
+        var palette       = document.getElementById('omPalette');
+        var inspector     = document.getElementById('omInspector');
+        var zoomLabel     = document.getElementById('omZoomLabel');
+        var modeText      = document.getElementById('omModeText');
+        var connectBtn    = document.getElementById('omConnectBtn');
+
+        var nodes = [], links = [], nextId = 1, nextLinkId = 1;
+        var zoom = 1, pan = { x: 30, y: 20 };
+        var live = true, connectMode = false, pendingId = null;
+        var selectedId = null, dragNode = null, panDrag = null, linking = null;
+
+        function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+        function getNode(id){ return nodes.filter(function(n){ return n.id === id; })[0]; }
+        function isMeter(n){ return !!n && PARTS[n.type].kind === 'meter'; }
+        function setModeText(text){ if(modeText) modeText.textContent = text; }
+        function toWorld(clientX, clientY){
+            var r = viewport.getBoundingClientRect();
+            return { x: (clientX - r.left - pan.x) / zoom, y: (clientY - r.top - pan.y) / zoom };
+        }
+        function derive(n){
+            n.v  = 205 + n.value * 0.42 + Math.random() * 3;
+            n.a  = 1.2 + n.value * 0.06 + Math.random() * 0.4;
+            n.hz = 49.7 + n.value * 0.004 + Math.random() * 0.08;
+        }
+
+        function renderPalette(){
+            palette.innerHTML = Object.keys(PARTS).map(function(key){
+                var d = PARTS[key];
+                return '<div class="om-part" draggable="true" data-type="' + key + '" role="button" tabindex="0" title="Drag or click to place ' + d.label + '">' +
+                    d.icon + '<span><b>' + d.label + '</b><small>' + (d.kind === 'meter' ? 'Live parameter' : 'Network symbol') + '</small></span></div>';
+            }).join('');
+        }
+
+        function curve(a, b){
+            var x1 = a.x + NODE_W, y1 = a.y + NODE_H / 2;
+            var x2 = b.x, y2 = b.y + NODE_H / 2;
+            if(x2 < x1){ x1 = a.x + NODE_W / 2; x2 = b.x + NODE_W / 2; }
+            var dx = Math.max(45, Math.abs(x2 - x1) * 0.45);
+            return 'M ' + x1 + ' ' + y1 + ' C ' + (x1 + dx) + ' ' + y1 + ', ' + (x2 - dx) + ' ' + y2 + ', ' + x2 + ' ' + y2;
+        }
+
+        function renderNodes(){
+            nodesEl.innerHTML = nodes.map(function(n){
+                var d = PARTS[n.type], alert = isMeter(n) && n.value > 50;
+                var reading = isMeter(n)
+                    ? '<div class="om-node-value" data-role="value">' + n.value.toFixed(1) + '<small>%</small></div>' +
+                      '<div class="om-node-detail">V <b data-role="v">' + n.v.toFixed(0) + '</b> · A <b data-role="a">' + n.a.toFixed(1) + '</b> · Hz <b data-role="hz">' + n.hz.toFixed(2) + '</b></div>'
+                    : '<div class="om-node-sub">' + d.label + '</div>';
+                return '<div class="om-node' + (alert ? ' is-alert' : '') + '" data-id="' + n.id + '" style="left:' + n.x + 'px;top:' + n.y + 'px;--om-color:' + n.color + '">' +
+                    '<div class="om-node-top"><span class="om-node-icon">' + d.icon + '</span><span class="om-node-type">' + d.short + '</span>' +
+                    (alert ? '<span class="om-node-high">HIGH</span>' : '') + '</div>' +
+                    '<div class="om-node-name">' + n.label + '</div>' + reading +
+                    '<button type="button" class="om-port" data-port="' + n.id + '" aria-label="Drag to connect from ' + n.label + '"></button>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function renderLinks(){
+            linkGroup.innerHTML = links.map(function(l){
+                var a = getNode(l.from), b = getNode(l.to);
+                if(!a || !b) return '';
+                var path = curve(a, b);
+                return '<g class="om-link" data-from="' + l.from + '" data-to="' + l.to + '">' +
+                    '<path class="om-link-base" d="' + path + '"/>' +
+                    '<path class="om-link-flow" d="' + path + '"/>' +
+                    '<path class="om-link-pulse" d="' + path + '"/>' +
+                    '</g>';
+            }).join('');
+        }
+
+        function renderInspector(){
+            var meters = nodes.filter(isMeter);
+            inspector.innerHTML = meters.length ? meters.map(function(n){
+                var alert = n.value > 50;
+                return '<div class="om-card' + (alert ? ' is-alert' : '') + '" data-card="' + n.id + '" style="--om-color:' + n.color + '">' +
+                    '<div class="om-card-head"><span class="om-card-dot" data-role="dot" style="background:' + n.color + '"></span>' +
+                    '<strong>' + n.label + '</strong><span class="om-card-val" data-role="ival">' + n.value.toFixed(1) + '</span></div>' +
+                    '<div class="om-card-row"><label>Colour</label><input type="color" data-role="icolor" value="' + n.color + '" aria-label="Colour for ' + n.label + '"></div>' +
+                    '<div class="om-card-row"><label>Param</label><input type="range" min="0" max="100" step="1" data-role="iparam" value="' + n.param + '" aria-label="Parameter for ' + n.label + '">' +
+                    '<output data-role="iparamLabel">' + n.param + '</output></div>' +
+                    '<button type="button" class="om-card-del" data-role="idelete">Remove</button>' +
+                    '</div>';
+            }).join('') : '<p class="om-empty-note">No meters yet. Drag a meter symbol from the left onto the canvas to create a live parameter box here.</p>';
+        }
+
+        function renderStatus(){
+            var alerts = nodes.filter(function(n){ return isMeter(n) && n.value > 50; }).length;
+            document.getElementById('omNodeCount').textContent = nodes.length;
+            document.getElementById('omLinkCount').textContent = links.length;
+            document.getElementById('omAlertCount').textContent = alerts;
+        }
+
+        function updateTransform(){
+            world.style.transform = 'translate(' + pan.x + 'px,' + pan.y + 'px) scale(' + zoom + ')';
+            viewport.style.backgroundSize = (24 * zoom) + 'px ' + (24 * zoom) + 'px';
+            viewport.style.backgroundPosition = pan.x + 'px ' + pan.y + 'px';
+            zoomLabel.textContent = Math.round(zoom * 100) + '%';
+            viewport.classList.toggle('is-zoomed', zoom >= 1.25);
+        }
+
+        function syncSelection(){
+            Array.prototype.forEach.call(nodesEl.querySelectorAll('.om-node'), function(el){
+                var id = Number(el.getAttribute('data-id'));
+                el.classList.toggle('is-selected', id === selectedId);
+                el.classList.toggle('is-pending', id === pendingId);
+            });
+            Array.prototype.forEach.call(inspector.querySelectorAll('.om-card'), function(el){
+                el.classList.toggle('is-selected', Number(el.getAttribute('data-card')) === selectedId);
+            });
+            Array.prototype.forEach.call(linkGroup.querySelectorAll('.om-link'), function(el){
+                var from = Number(el.getAttribute('data-from')), to = Number(el.getAttribute('data-to'));
+                el.classList.toggle('is-focus', selectedId !== null && (from === selectedId || to === selectedId));
+            });
+        }
+
+        function renderAll(){ renderNodes(); renderLinks(); renderInspector(); renderStatus(); syncSelection(); updateTransform(); }
+
+        function addNode(type, x, y){
+            var def = PARTS[type];
+            if(!def) return null;
+            var id = nextId++;
+            var n = {
+                id:id, type:type, label:def.code + '-' + String(id).padStart(2,'0'),
+                x:clamp(x, 0, 2800), y:clamp(y, 0, 1800),
+                color:def.color, param:15 + Math.round(Math.random() * 28), offset:0, value:0, v:0, a:0, hz:0
+            };
+            if(def.kind === 'meter'){ n.value = n.param; derive(n); }
+            nodes.push(n);
+            renderAll();
+            setModeText(def.label + ' placed');
+            return n;
+        }
+
+        function removeNode(id){
+            nodes = nodes.filter(function(n){ return n.id !== id; });
+            links = links.filter(function(l){ return l.from !== id && l.to !== id; });
+            if(selectedId === id) selectedId = null;
+            if(pendingId === id) pendingId = null;
+            renderAll();
+            setModeText('Symbol removed');
+        }
+
+        function addLink(from, to){
+            if(from === to) return;
+            var exists = links.some(function(l){ return (l.from === from && l.to === to) || (l.from === to && l.to === from); });
+            if(exists){ setModeText('Already connected'); return; }
+            links.push({ id:nextLinkId++, from:from, to:to });
+            renderLinks(); renderStatus(); syncSelection();
+            setModeText('Connection added · flow animating');
+        }
+
+        function updateNodeLive(n){
+            var el = nodesEl.querySelector('.om-node[data-id="' + n.id + '"]');
+            if(!el) return;
+            el.classList.toggle('is-alert', n.value > 50);
+            var valueEl = el.querySelector('[data-role="value"]');
+            if(valueEl) valueEl.innerHTML = n.value.toFixed(1) + '<small>%</small>';
+            var high = el.querySelector('.om-node-high');
+            if(n.value > 50 && !high){
+                var top = el.querySelector('.om-node-top');
+                if(top) top.insertAdjacentHTML('beforeend', '<span class="om-node-high">HIGH</span>');
+            } else if(n.value <= 50 && high){ high.remove(); }
+            ['v','a','hz'].forEach(function(key){
+                var out = el.querySelector('[data-role="' + key + '"]');
+                if(out) out.textContent = key === 'v' ? n.v.toFixed(0) : key === 'a' ? n.a.toFixed(1) : n.hz.toFixed(2);
+            });
+        }
+
+        function updateCardLive(n){
+            var card = inspector.querySelector('.om-card[data-card="' + n.id + '"]');
+            if(!card) return;
+            card.classList.toggle('is-alert', n.value > 50);
+            var out = card.querySelector('[data-role="ival"]');
+            if(out) out.textContent = n.value.toFixed(1);
+        }
+
+        function tick(){
+            if(!live) return;
+            nodes.forEach(function(n){
+                if(!isMeter(n)) return;
+                n.offset = clamp(n.offset + (Math.random() - 0.5) * 7, -10, 10);
+                n.value = clamp(n.param + n.offset, 0, 100);
+                derive(n);
+                updateNodeLive(n);
+                updateCardLive(n);
+            });
+            renderStatus();
+        }
+
+        function zoomAt(factor, cx, cy){
+            var old = zoom, next = clamp(old * factor, 0.4, 2.6);
+            pan.x = cx - (cx - pan.x) * (next / old);
+            pan.y = cy - (cy - pan.y) * (next / old);
+            zoom = next;
+            updateTransform();
+        }
+
+        function fitView(){
+            var r = viewport.getBoundingClientRect();
+            if(!r.width || !r.height) return;
+            if(!nodes.length){ zoom = 1; pan = { x:30, y:20 }; updateTransform(); return; }
+            var minX = Math.min.apply(null, nodes.map(function(n){ return n.x; }));
+            var minY = Math.min.apply(null, nodes.map(function(n){ return n.y; }));
+            var maxX = Math.max.apply(null, nodes.map(function(n){ return n.x + NODE_W; }));
+            var maxY = Math.max.apply(null, nodes.map(function(n){ return n.y + NODE_H; }));
+            var w = maxX - minX + 60, h = maxY - minY + 60;
+            zoom = clamp(Math.min(r.width / w, r.height / h), 0.4, 1.15);
+            pan = { x:(r.width - w * zoom) / 2 - minX * zoom + 30 * zoom, y:(r.height - h * zoom) / 2 - minY * zoom + 30 * zoom };
+            updateTransform();
+        }
+
+        function seed(){
+            nodes = []; links = []; nextId = 1; nextLinkId = 1; selectedId = null; pendingId = null;
+            var src  = addNode('source', 60, 190);
+            var trf  = addNode('transformer', 250, 190);
+            var em   = addNode('meterEnergy', 450, 70);
+            var vm   = addNode('meterVoltage', 450, 290);
+            var cm   = addNode('meterCurrent', 660, 70);
+            var pm   = addNode('meterPower', 660, 290);
+            var load = addNode('load', 870, 190);
+            [[src,trf],[trf,em],[trf,vm],[em,cm],[vm,pm],[cm,load],[pm,load]].forEach(function(pair){
+                links.push({ id:nextLinkId++, from:pair[0].id, to:pair[1].id });
+            });
+            renderAll();
+        }
+
+        function setView(mode){
+            var network = mode === 'network';
+            networkView.classList.toggle('is-active', network);
+            dashboardView.style.display = network ? 'none' : '';
+            if(network) requestAnimationFrame(fitView);
+        }
+
+        function startLinking(id, event){
+            var n = getNode(id);
+            if(!n) return;
+            linking = { from:id };
+            var sx = n.x + NODE_W, sy = n.y + NODE_H / 2;
+            draft.setAttribute('d', 'M ' + sx + ' ' + sy + ' L ' + sx + ' ' + sy);
+            setModeText('Connecting ' + n.label + ' · drop on another symbol');
+            event.preventDefault();
+        }
+
+        function finishLink(event){
+            if(!linking) return;
+            var target = document.elementFromPoint(event.clientX, event.clientY);
+            var nodeEl = target && target.closest ? target.closest('.om-node') : null;
+            var from = linking.from;
+            draft.setAttribute('d', '');
+            linking = null;
+            if(nodeEl) addLink(from, Number(nodeEl.getAttribute('data-id')));
+            else setModeText('Connection cancelled');
+        }
+
+        function handleNodeClick(id){
+            if(connectMode){
+                if(pendingId === null){ pendingId = id; setModeText('Now click the target symbol'); }
+                else if(pendingId === id){ pendingId = null; setModeText('Selection cleared'); }
+                else { addLink(pendingId, id); pendingId = null; }
+                syncSelection();
+                return;
+            }
+            selectedId = id;
+            syncSelection();
+            var card = inspector.querySelector('.om-card[data-card="' + id + '"]');
+            if(card && card.scrollIntoView) card.scrollIntoView({ block:'nearest' });
+        }
+
+        renderPalette();
+        seed();
+
+        palette.addEventListener('dragstart', function(e){
+            var part = e.target.closest('.om-part');
+            if(!part) return;
+            e.dataTransfer.setData('text/plain', part.getAttribute('data-type'));
+            e.dataTransfer.effectAllowed = 'copy';
+            setModeText('Drop ' + PARTS[part.getAttribute('data-type')].label + ' on the canvas');
+        });
+        palette.addEventListener('click', function(e){
+            var part = e.target.closest('.om-part');
+            if(!part) return;
+            var r = viewport.getBoundingClientRect();
+            var p = toWorld(r.left + r.width / 2, r.top + r.height / 2);
+            addNode(part.getAttribute('data-type'), p.x - NODE_W / 2, p.y - NODE_H / 2);
+        });
+        palette.addEventListener('keydown', function(e){
+            if(e.key !== 'Enter' && e.key !== ' ') return;
+            var part = e.target.closest('.om-part');
+            if(!part) return;
+            e.preventDefault();
+            part.click();
+        });
+
+        viewport.addEventListener('dragover', function(e){ e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+        viewport.addEventListener('drop', function(e){
+            e.preventDefault();
+            var type = e.dataTransfer.getData('text/plain');
+            if(!PARTS[type]) return;
+            var p = toWorld(e.clientX, e.clientY);
+            addNode(type, p.x - NODE_W / 2, p.y - NODE_H / 2);
+        });
+
+        viewport.addEventListener('pointerdown', function(e){
+            var port = e.target.closest('.om-port');
+            if(port){ startLinking(Number(port.getAttribute('data-port')), e); return; }
+            var nodeEl = e.target.closest('.om-node');
+            if(nodeEl){
+                var n = getNode(Number(nodeEl.getAttribute('data-id')));
+                if(!n) return;
+                dragNode = { id:n.id, x:e.clientX, y:e.clientY, ox:n.x, oy:n.y, moved:false, el:nodeEl };
+                nodeEl.classList.add('is-dragging');
+                e.preventDefault();
+                return;
+            }
+            panDrag = { x:e.clientX, y:e.clientY, px:pan.x, py:pan.y };
+            viewport.classList.add('is-panning');
+        });
+
+        window.addEventListener('pointermove', function(e){
+            if(dragNode){
+                var dx = (e.clientX - dragNode.x) / zoom, dy = (e.clientY - dragNode.y) / zoom;
+                if(Math.abs(dx) + Math.abs(dy) > 2) dragNode.moved = true;
+                var n = getNode(dragNode.id);
+                if(n){
+                    n.x = clamp(dragNode.ox + dx, 0, 2800);
+                    n.y = clamp(dragNode.oy + dy, 0, 1800);
+                    dragNode.el.style.left = n.x + 'px';
+                    dragNode.el.style.top = n.y + 'px';
+                    renderLinks();
+                }
+            } else if(linking){
+                var from = getNode(linking.from);
+                if(from){
+                    var p = toWorld(e.clientX, e.clientY);
+                    var sx = from.x + NODE_W, sy = from.y + NODE_H / 2;
+                    draft.setAttribute('d', 'M ' + sx + ' ' + sy + ' C ' + (sx + 50) + ' ' + sy + ', ' + (p.x - 50) + ' ' + p.y + ', ' + p.x + ' ' + p.y);
+                }
+            } else if(panDrag){
+                pan.x = panDrag.px + e.clientX - panDrag.x;
+                pan.y = panDrag.py + e.clientY - panDrag.y;
+                updateTransform();
+            }
+        });
+
+        window.addEventListener('pointerup', function(e){
+            if(dragNode){
+                dragNode.el.classList.remove('is-dragging');
+                if(!dragNode.moved) handleNodeClick(dragNode.id);
+                dragNode = null;
+            } else if(linking){
+                finishLink(e);
+            } else if(panDrag){
+                panDrag = null;
+                viewport.classList.remove('is-panning');
+            }
+        });
+
+        viewport.addEventListener('wheel', function(e){
+            e.preventDefault();
+            var r = viewport.getBoundingClientRect();
+            zoomAt(e.deltaY < 0 ? 1.1 : 0.9, e.clientX - r.left, e.clientY - r.top);
+        }, { passive:false });
+
+        document.getElementById('omZoomIn').addEventListener('click', function(){
+            var r = viewport.getBoundingClientRect(); zoomAt(1.15, r.width / 2, r.height / 2);
+        });
+        document.getElementById('omZoomOut').addEventListener('click', function(){
+            var r = viewport.getBoundingClientRect(); zoomAt(1 / 1.15, r.width / 2, r.height / 2);
+        });
+        document.getElementById('omFit').addEventListener('click', fitView);
+        document.getElementById('omResetBtn').addEventListener('click', function(){ seed(); requestAnimationFrame(fitView); setModeText('Demo network restored'); });
+
+        connectBtn.addEventListener('click', function(){
+            connectMode = !connectMode; pendingId = null;
+            connectBtn.classList.toggle('is-active', connectMode);
+            connectBtn.setAttribute('aria-pressed', String(connectMode));
+            viewport.classList.toggle('is-connect', connectMode);
+            setModeText(connectMode ? 'Connect mode · click two symbols' : 'Ready');
+            syncSelection();
+        });
+
+        document.getElementById('omLiveBtn').addEventListener('click', function(){
+            live = !live;
+            this.textContent = live ? 'Pause' : 'Resume';
+            document.getElementById('omLivePill').classList.toggle('is-paused', !live);
+            document.getElementById('omLiveLabel').textContent = live ? 'LIVE TELEMETRY' : 'TELEMETRY PAUSED';
+        });
+
+        inspector.addEventListener('input', function(e){
+            var card = e.target.closest('.om-card');
+            if(!card) return;
+            var n = getNode(Number(card.getAttribute('data-card')));
+            if(!n) return;
+            var role = e.target.getAttribute('data-role');
+            if(role === 'icolor'){
+                n.color = e.target.value;
+                card.style.setProperty('--om-color', n.color);
+                var dot = card.querySelector('[data-role="dot"]'); if(dot) dot.style.background = n.color;
+                var nodeEl = nodesEl.querySelector('.om-node[data-id="' + n.id + '"]');
+                if(nodeEl) nodeEl.style.setProperty('--om-color', n.color);
+            } else if(role === 'iparam'){
+                n.param = Number(e.target.value);
+                n.offset = 0; n.value = n.param; derive(n);
+                card.querySelector('[data-role="iparamLabel"]').textContent = n.param;
+                updateNodeLive(n); updateCardLive(n); renderStatus();
+                setModeText(n.label + ' parameter = ' + n.param + (n.value > 50 ? ' · HIGH' : ''));
+            }
+        });
+
+        inspector.addEventListener('click', function(e){
+            var btn = e.target.closest('.om-card-del');
+            if(!btn) return;
+            removeNode(Number(btn.closest('.om-card').getAttribute('data-card')));
+        });
+
+        document.addEventListener('keydown', function(e){
+            if(!networkView.classList.contains('is-active')) return;
+            var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+            if(e.key === 'Escape'){
+                draft.setAttribute('d', ''); linking = null; pendingId = null;
+                connectMode = false;
+                connectBtn.classList.remove('is-active');
+                connectBtn.setAttribute('aria-pressed', 'false');
+                viewport.classList.remove('is-connect');
+                setModeText('Ready');
+                syncSelection();
+            }
+            if(!typing && (e.key === 'Delete' || e.key === 'Backspace') && selectedId !== null){
+                e.preventDefault();
+                removeNode(selectedId);
+            }
+        });
+
+        document.getElementById('openNetworkViewBtn').addEventListener('click', function(){ setView('network'); });
+        document.getElementById('omBackBtn').addEventListener('click', function(){ setView('dashboard'); });
+        if(new URLSearchParams(window.location.search).get('view') === 'network') setView('network');
+        setInterval(tick, 1500);
+    })();
+    </script>
+</body>
+</html>

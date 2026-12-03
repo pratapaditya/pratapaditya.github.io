@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SECURE METERS | GMBC (Gas-MBC) CGD Management &amp; About Project</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --brand-plum:#681347; --navy-slate:#273859; --periwinkle:#688ECC; --ice-blue:#93ACCF; --charcoal:#141215; --bg-tint:#F7F9FC; }
+        body { font-family:'Inter',sans-serif; background-color:#F7F9FC; color:#141215; }
+        .font-mono-num { font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums; }
+        .brand-card { background-color:#FFFFFF; border:1px solid rgba(147,172,207,0.48); box-shadow:0 1px 3px rgba(39,56,89,0.04); }
+        ::-webkit-scrollbar{width:5px;height:5px} ::-webkit-scrollbar-track{background:#F7F9FC} ::-webkit-scrollbar-thumb{background:#93ACCF;border-radius:3px} ::-webkit-scrollbar-thumb:hover{background:#688ECC}
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#F7F9FC] text-[#141215] select-none">
+    <header class="bg-white border-b border-[#93ACCF]/45 px-4 lg:px-6 py-2 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3.5">
+            <div class="flex items-center gap-2.5 pr-1">
+                <svg class="w-9 h-9 shrink-0" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Secure Meters Logo"><path d="M58 14C78 14 93 23 92 41C91.5 48.5 89.2 55.5 86.5 61.5C94.5 58.2 101.8 53.5 108 47.5C101 73.5 78.5 94 49 95.5C44.5 95.8 40 95.3 36 94.5C41.5 92.5 46.5 89.8 50.8 86.5C32.5 85.2 17.5 76.2 11 63.5C17.8 66.8 25.2 68.8 32.8 69.5C21.5 62.5 13.8 51.8 11.2 39.2C24.5 48.2 41.5 53.5 59.5 54.2C64.2 44.5 67.5 34.5 66.8 25.5C66.2 19.5 62.5 16 58 14Z" fill="#681347"/></svg>
+                <div class="leading-none"><div class="text-[17px] font-extrabold tracking-tight text-[#681347]">SECURE</div><div class="text-[9.5px] font-bold tracking-[0.22em] text-[#273859] uppercase mt-0.5">METERS</div></div>
+            </div>
+            <div class="h-7 w-px bg-[#93ACCF]/50 hidden sm:block"></div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-sm sm:text-base font-bold text-[#273859] tracking-tight">GMBC (Gas-MBC) • City Gas Distribution Suite</h1>
+                    <span id="liveStreamBadge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700"><span id="liveDot" class="w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping"></span><span id="liveStreamText">LIVE CGD FEED (2.5s)</span></span>
+                </div>
+                <p class="text-[11px] text-[#273859]/75 hidden sm:block">Domestic PNG Consumer Acquisition, LPG-to-PNG Conversion &amp; Meter-to-Bill-to-Cash Platform</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center bg-[#F7F9FC] border border-[#93ACCF]/60 rounded-lg px-2.5 py-1.5">
+                <label for="zoneSelect" class="text-[11px] text-[#273859]/75 mr-1.5 font-medium">CGD Circle:</label>
+                <select id="zoneSelect" class="bg-transparent text-xs font-semibold text-[#273859] focus:outline-none cursor-pointer">
+                    <option value="ncr">GA-01 | NCR Domestic PNG North</option>
+                    <option value="west">GA-04 | Western Metro Gas Grid</option>
+                    <option value="central">GA-07 | Central City Gas Zone</option>
+                </select>
+            </div>
+            <button id="openCaseStudyModalBtn" class="bg-white hover:bg-[#F7F9FC] text-[#273859] border border-[#688ECC] text-xs font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer"><svg class="w-3.5 h-3.5 text-[#681347]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg><span>About Project</span></button>
+            <button id="toggleLiveBtn" class="bg-[#681347] hover:bg-[#520f38] text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                <svg id="pauseIcon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6 4a1 1 0 011 1v10a1 1 0 11-2 0V5a1 1 0 011-1zm7 0a1 1 0 011 1v10a1 1 0 11-2 0V5a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+                <svg id="playIcon" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" clip-rule="evenodd"/></svg>
+                <span id="toggleLiveLabel">Pause Live</span>
+            </button>
+        </div>
+    </header>
+    <div class="bg-white border-b border-[#93ACCF]/40 px-4 lg:px-6 py-1.5 flex items-center justify-between gap-3 shrink-0 overflow-x-auto">
+        <div class="flex items-center gap-2 shrink-0"><span class="text-[11px] font-bold uppercase tracking-wider text-[#273859]">CGD Ops &amp; MBC Feed:</span></div>
+        <div id="notificationFeed" class="flex items-center gap-2.5 flex-1 min-w-max"></div>
+    </div>
+    <main class="flex-1 p-3 lg:px-6 lg:py-3 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:overflow-hidden">
+        <div class="lg:col-span-8 flex flex-col gap-3 lg:overflow-hidden">
+            <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 shrink-0">
+                <div class="brand-card rounded-xl p-2.5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between"><span class="text-[10.5px] font-bold uppercase tracking-wider text-[#273859]">Active PNG Homes</span><span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-blue-100 text-blue-700">DOMESTIC</span></div>
+                    <div class="my-1 flex items-baseline gap-1.5"><span id="kpiConnections" class="text-xl lg:text-2xl font-extrabold font-mono-num text-[#141215]">1,48,620</span><span id="kpiNewToday" class="text-[11px] font-mono-num font-bold text-[#681347] ml-auto">+42 today</span></div>
+                    <div class="flex items-center justify-between text-[10.5px] text-[#273859]/80 pt-1 border-t border-[#93ACCF]/30"><span>LPG-to-PNG Switch:</span><span id="kpiConversionRate" class="font-mono-num font-bold text-[#273859]">78.4%</span></div>
+                </div>
+                <div class="brand-card rounded-xl p-2.5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between"><span class="text-[10.5px] font-bold uppercase tracking-wider text-[#273859]">Gas Flow &amp; Pressure</span><span id="pressurePill" class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-blue-100 text-blue-700">21.2 mbar</span></div>
+                    <div class="my-1 flex items-baseline gap-1.5"><span id="kpiScmFlow" class="text-xl lg:text-2xl font-extrabold font-mono-num text-[#681347]">3,842</span><span class="text-[11px] font-bold text-[#273859]">SCM/hr</span><span class="text-[10px] font-mono-num text-[#273859]/70 ml-auto">AMR Sync</span></div>
+                    <div class="flex items-center justify-between text-[10.5px] text-[#273859]/80 pt-1 border-t border-[#93ACCF]/30"><span>Meter Read Success:</span><span id="kpiReadSuccess" class="font-mono-num font-bold text-[#273859]">99.18%</span></div>
+                </div>
+                <div class="brand-card rounded-xl p-2.5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between"><span class="text-[10.5px] font-bold uppercase tracking-wider text-[#273859]">KYC &amp; Last-Mile Pipe</span><span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#93ACCF]/25 text-[#273859]">ONBOARDING</span></div>
+                    <div class="my-1 flex items-baseline gap-1.5"><span id="kpiPendingKyc" class="text-xl lg:text-2xl font-extrabold font-mono-num text-[#273859]">1,284</span><span class="text-[11px] font-semibold text-[#273859]/80">in pipeline</span></div>
+                    <div class="flex items-center justify-between text-[10.5px] text-[#273859]/80 pt-1 border-t border-[#93ACCF]/30"><span>Avg Activation TAT:</span><span id="kpiTat" class="font-mono-num font-bold text-[#681347]">3.4 Days</span></div>
+                </div>
+                <div class="brand-card rounded-xl p-2.5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between"><span class="text-[10.5px] font-bold uppercase tracking-wider text-[#273859]">MBC Revenue Realized</span><span class="px-2 py-0.5 rounded-full text-[9.5px] font-mono-num font-bold bg-[#681347]/10 text-[#681347]"><span id="kpiCollectionPct">96.4%</span></span></div>
+                    <div class="my-1 flex items-baseline gap-1.5"><span id="kpiRevenue" class="text-xl lg:text-2xl font-extrabold font-mono-num text-[#681347]">? 4.82 Cr</span></div>
+                    <div class="flex items-center justify-between text-[10.5px] text-[#273859]/80 pt-1 border-t border-[#93ACCF]/30"><span>Digital Auto-Pay Share:</span><span id="kpiDigitalPay" class="font-mono-num font-bold text-[#273859]">84.6%</span></div>
+                </div>
+            </section>
+            <section class="grid grid-cols-1 md:grid-cols-12 gap-3 lg:h-[43%] min-h-[215px] shrink-0">
+                <div class="md:col-span-7 brand-card rounded-xl p-3 flex flex-col min-h-0 overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 shrink-0">
+                        <div><h2 class="text-xs sm:text-sm font-bold text-[#273859]">Domestic LPG-to-PNG Conversions &amp; MBC Collection Efficiency</h2><p class="text-[10.5px] text-[#273859]/70">Monthly new PNG activations vs. Meter-to-Cash collection %</p></div>
+                        <div class="flex items-center gap-3 text-[10.5px] font-medium text-[#273859]"><span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#688ECC] inline-block"></span>PNG Conversions</span><span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-[#681347] inline-block"></span>MBC Efficiency %</span></div>
+                    </div>
+                    <div class="relative flex-1 w-full min-h-[155px]"><canvas id="gmbcConversionChart"></canvas></div>
+                </div>
+                <div class="md:col-span-5 brand-card rounded-xl p-3 flex flex-col min-h-0 overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 shrink-0">
+                        <div><h2 class="text-xs sm:text-sm font-bold text-[#273859]">Consumer Onboarding &amp; Billing Stage</h2><p class="text-[10.5px] text-[#273859]/70">Streamlined UX workflow reduces drop-offs</p></div>
+                    </div>
+                    <div class="relative flex-1 w-full min-h-[155px]"><canvas id="funnelStageChart"></canvas></div>
+                </div>
+            </section>
+            <section class="flex-1 brand-card rounded-xl p-3 flex flex-col min-h-[175px]">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2 shrink-0">
+                    <div class="flex items-center gap-2"><h2 class="text-xs sm:text-sm font-bold text-[#273859]">Live Domestic PNG Consumer &amp; Smart Meter Billing Ledger</h2><span class="hidden sm:inline-block text-[10px] font-mono-num font-semibold px-2 py-0.5 rounded bg-[#F7F9FC] text-[#273859] border border-[#93ACCF]/50">ASP.NET MVC • jQuery Grid</span></div>
+                    <div class="flex items-center gap-1.5"><span class="text-[10.5px] text-[#273859]/75 font-mono-num">Filter:</span><select id="statusFilter" class="bg-[#F7F9FC] border border-[#93ACCF]/60 rounded px-2 py-0.5 text-[11px] font-semibold text-[#273859] focus:outline-none cursor-pointer"><option value="ALL">All Consumers</option><option value="ACTIVE">Active &amp; Paid</option><option value="PENDING">Pending KYC / Pipe</option><option value="ALERT">Tamper / Low Pressure</option></select></div>
+                </div>
+                <div class="overflow-auto flex-1 rounded-lg border border-[#93ACCF]/40">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead class="bg-[#273859] text-white uppercase text-[10px] tracking-wider sticky top-0 z-10"><tr><th class="py-1.5 px-2.5">BP / Consumer ID</th><th class="py-1.5 px-2.5">Domestic Household</th><th class="py-1.5 px-2.5">Meter Serial</th><th class="py-1.5 px-2.5 text-right">Consump. (SCM)</th><th class="py-1.5 px-2.5 text-right">Pressure (mbar)</th><th class="py-1.5 px-2.5 text-right">Bill Amt (?)</th><th class="py-1.5 px-2.5 text-center">MBC Status</th></tr></thead>
+                        <tbody id="consumerTableBody" class="divide-y divide-[#93ACCF]/30 font-mono-num text-[#141215] bg-white"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+        <aside class="lg:col-span-4 brand-card rounded-xl p-3.5 flex flex-col justify-between lg:overflow-y-auto bg-white">
+            <div class="space-y-3">
+                <div class="border-b border-[#93ACCF]/40 pb-2.5">
+                    <div class="flex items-center justify-between gap-2 mb-1"><span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#681347] text-white">Project Case Study</span><span class="text-[11px] font-mono-num font-bold text-[#273859]">2020 • 2023</span></div>
+                    <h2 class="text-base font-extrabold text-[#273859] tracking-tight">GMBC (Gas-MBC)</h2>
+                    <p class="text-[11.5px] leading-relaxed text-[#141215]/85 mt-1">Acquiring and connecting domestic gas consumers has been a tedious and low-profit activity for CGDs. Reluctant to switch from traditional LPG, these customers required a refined, low-friction digital management workflow to modernize Meter-to-Bill-to-Cash operations.</p>
+                </div>
+                <div>
+                    <h3 class="text-[10.5px] font-bold uppercase tracking-wider text-[#681347] mb-1.5">Overview</h3>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="bg-[#F7F9FC] border border-[#93ACCF]/40 rounded-lg px-2.5 py-1.5"><span class="text-[10px] text-[#273859]/70 block">Year</span><span class="font-bold font-mono-num text-[#273859]">2020 • 2023</span></div>
+                        <div class="bg-[#F7F9FC] border border-[#93ACCF]/40 rounded-lg px-2.5 py-1.5"><span class="text-[10px] text-[#273859]/70 block">Type &amp; Category</span><span class="font-bold text-[#273859]">Utility • Web Project</span></div>
+                        <div class="bg-[#F7F9FC] border border-[#93ACCF]/40 rounded-lg px-2.5 py-1.5"><span class="text-[10px] text-[#273859]/70 block">Team Size</span><span class="font-bold font-mono-num text-[#273859]">10 Members</span></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1.5"><h3 class="text-[10.5px] font-bold uppercase tracking-wider text-[#681347]">Contribution &amp; Tech Stack</h3><span class="text-[10px] font-semibold text-[#273859]">UX Developer | UI Designer</span></div>
+                    <div class="flex flex-wrap gap-1.5"><span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#273859] text-white">ASP.NET</span><span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#688ECC]/20 text-[#273859] border border-[#688ECC]/40">HTML5</span><span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#688ECC]/20 text-[#273859] border border-[#688ECC]/40">CSS3</span><span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#688ECC]/20 text-[#273859] border border-[#688ECC]/40">JavaScript</span><span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#688ECC]/20 text-[#273859] border border-[#688ECC]/40">jQuery</span></div>
+                </div>
+                <div>
+                    <h3 class="text-[10.5px] font-bold uppercase tracking-wider text-[#681347] mb-1.5">Key Achievements</h3>
+                    <ul class="space-y-1.5 text-[11.5px] text-[#141215]">
+                        <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#681347] mt-1.5 shrink-0"></span><span>Designed a modern, clean UI for the CGD admin panel.</span></li>
+                        <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#681347] mt-1.5 shrink-0"></span><span>Implemented reusable template repository for backend developers.</span></li>
+                        <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#688ECC] mt-1.5 shrink-0"></span><span>Explored multiple UI libraries for data-dense grid &amp; chart enhancements.</span></li>
+                        <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#688ECC] mt-1.5 shrink-0"></span><span>Designed and managed multi-utility white-label themes.</span></li>
+                        <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#273859] mt-1.5 shrink-0"></span><span>Resolved common UI bottlenecks and conducted developer training.</span></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-[10.5px] font-bold uppercase tracking-wider text-[#681347] mb-1.5">Core Learnings &amp; UX Methods</h3>
+                    <div class="flex flex-wrap gap-1.5"><span class="px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-[#F7F9FC] text-[#273859] border border-[#93ACCF]/60">Teamwork</span><span class="px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-[#F7F9FC] text-[#273859] border border-[#93ACCF]/60">Design</span><span class="px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-[#F7F9FC] text-[#273859] border border-[#93ACCF]/60">User Interview</span><span class="px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-[#F7F9FC] text-[#273859] border border-[#93ACCF]/60">Information Architecture</span><span class="px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-[#F7F9FC] text-[#273859] border border-[#93ACCF]/60">Wireframing</span><span class="px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-[#F7F9FC] text-[#273859] border border-[#93ACCF]/60">Market Survey</span><span class="px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-[#F7F9FC] text-[#273859] border border-[#93ACCF]/60">UX Testing</span><span class="px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-[#F7F9FC] text-[#273859] border border-[#93ACCF]/60">Persona</span><span class="px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-[#F7F9FC] text-[#273859] border border-[#93ACCF]/60">Team Management</span></div>
+                </div>
+            </div>
+        </aside>
+    </main>
+    <footer class="bg-white border-t border-[#93ACCF]/40 px-4 lg:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#273859]/75 shrink-0 mt-auto">
+        <div class="flex items-center gap-2"><span class="font-bold text-[#681347]">SECURE METERS</span><span class="text-[#93ACCF]">•</span><span>GMBC (Gas-MBC) City Gas Distribution Management System</span></div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold text-amber-900 bg-amber-100 border border-amber-300 shadow-sm"><svg class="w-3.5 h-3.5 text-amber-600 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>Disclaimer: Dummy Project Screen • Simulated CGD Telemetry</span>
+    </footer>
+    <div id="caseStudyModal" class="fixed inset-0 z-50 hidden bg-[#141215]/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+        <div class="bg-white border border-[#93ACCF] rounded-2xl max-w-2xl w-full p-5 shadow-xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between border-b border-[#93ACCF]/40 pb-3 mb-4">
+                <div><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#681347] text-white">Secure Meters • Utility Web Project (2020•2023)</span><h2 class="text-lg font-extrabold text-[#273859] mt-1.5">GMBC (Gas-MBC) • Admin Panel Modernization</h2></div>
+                <button id="closeCaseStudyModalBtn" class="text-[#273859] hover:text-[#681347] p-1 rounded-lg cursor-pointer" aria-label="Close modal"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
+            </div>
+            <div class="space-y-4 text-xs text-[#141215]">
+                <div class="bg-[#F7F9FC] border border-[#93ACCF]/50 rounded-xl p-3.5"><h4 class="font-bold text-[#681347] uppercase tracking-wider text-[10.5px] mb-1">Problem Context</h4><p class="leading-relaxed text-[#141215]/90">Acquiring and connecting domestic gas consumers has historically been a tedious, paperwork-heavy, and low-margin activity for City Gas Distribution (CGD) utilities. Domestic households are often hesitant to transition away from traditional LPG cylinders. As India's CGD network expanded rapidly, Secure Meters modernized the GMBC (Gas Meter-to-Bill-to-Cash) platform with a refined, self-guided admin and field-onboarding experience.</p></div>
+            </div>
+            <div class="mt-5 pt-3 border-t border-[#93ACCF]/40 flex justify-end"><button id="modalDoneBtn" class="bg-[#681347] hover:bg-[#520f38] text-white font-semibold text-xs px-4 py-2 rounded-lg cursor-pointer">Back to Live GMBC Dashboard</button></div>
+        </div>
+    </div>
+    <script>
+        const cgdZones = {
+            ncr: { connections:148620,newToday:42,conversionRate:78.4,scmFlow:3842,pressure:21.2,readSuccess:99.18,pendingKyc:1284,tat:3.4,revenueCr:4.82,collectionPct:96.4,digitalPay:84.6,monthlyLabels:['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb'],monthlyConversions:[2850,3120,3490,3810,4150,4420,4690,4980],monthlyEfficiency:[91.2,92.4,93.1,94.0,94.8,95.5,96.0,96.4],funnelData:[1840,1520,1284,4980],consumers:[{bp:'BP-904812',name:'A. K. Sharma (Sec-62)',meter:'SM-G4-88210',scm:18.4,mbar:21.3,bill:945,status:'ACTIVE'},{bp:'BP-904819',name:'Meera Nair (Indirapuram)',meter:'SM-G4-88244',scm:14.2,mbar:21.1,bill:730,status:'ACTIVE'},{bp:'BP-904825',name:'R. Verma (Vaishali)',meter:'SM-G4-88291',scm:0.0,mbar:20.8,bill:0,status:'PENDING'},{bp:'BP-904833',name:'S. Kulkarni (Dwarka)',meter:'SM-G4-88305',scm:26.8,mbar:17.4,bill:1380,status:'ALERT'},{bp:'BP-904841',name:'P. Deshmukh (Rohini)',meter:'SM-G4-88352',scm:16.1,mbar:21.2,bill:825,status:'ACTIVE'},{bp:'BP-904849',name:'N. Bansal (Noida Ext)',meter:'SM-G4-88390',scm:11.9,mbar:21.0,bill:610,status:'ACTIVE'}] },
+            west: { connections:212450,newToday:68,conversionRate:82.9,scmFlow:5410,pressure:21.4,readSuccess:99.42,pendingKyc:1640,tat:2.9,revenueCr:6.94,collectionPct:97.2,digitalPay:88.1,monthlyLabels:['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb'],monthlyConversions:[4100,4380,4620,4950,5210,5580,5890,6240],monthlyEfficiency:[93.0,93.8,94.5,95.1,95.9,96.4,96.9,97.2],funnelData:[2290,1910,1640,6240],consumers:[{bp:'BP-712041',name:'H. Patel (Satellite)',meter:'SM-G4-51022',scm:21.0,mbar:21.4,bill:1080,status:'ACTIVE'},{bp:'BP-712048',name:'K. Mehta (Bopal)',meter:'SM-G4-51089',scm:15.6,mbar:21.3,bill:802,status:'ACTIVE'},{bp:'BP-712055',name:'D. Shah (Vastrapur)',meter:'SM-G4-51104',scm:0.0,mbar:21.0,bill:0,status:'PENDING'},{bp:'BP-712062',name:'V. Joshi (Thane West)',meter:'SM-G4-51147',scm:19.3,mbar:21.2,bill:992,status:'ACTIVE'},{bp:'BP-712070',name:'M. Parekh (Andheri)',meter:'SM-G4-51190',scm:29.4,mbar:17.8,bill:1510,status:'ALERT'}] },
+            central: { connections:94310,newToday:31,conversionRate:71.6,scmFlow:2490,pressure:20.9,readSuccess:98.75,pendingKyc:980,tat:4.1,revenueCr:3.15,collectionPct:94.8,digitalPay:79.3,monthlyLabels:['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb'],monthlyConversions:[1720,1890,2110,2340,2590,2810,3040,3290],monthlyEfficiency:[88.5,89.6,90.8,91.9,92.7,93.5,94.2,94.8],funnelData:[1410,1180,980,3290],consumers:[{bp:'BP-440112',name:'R. Tiwari (Arera Col)',meter:'SM-G4-30118',scm:16.8,mbar:20.9,bill:864,status:'ACTIVE'},{bp:'BP-440119',name:'S. Chouhan (Vijay Ngr)',meter:'SM-G4-30145',scm:0.0,mbar:20.7,bill:0,status:'PENDING'},{bp:'BP-440127',name:'A. Dubey (Civil Lines)',meter:'SM-G4-30189',scm:22.1,mbar:21.0,bill:1135,status:'ACTIVE'},{bp:'BP-440134',name:'P. Jain (Saket Nagar)',meter:'SM-G4-30210',scm:24.5,mbar:17.2,bill:1260,status:'ALERT'}] }
+        };
+        let currentZoneKey='ncr'; let state=JSON.parse(JSON.stringify(cgdZones[currentZoneKey])); let isLiveRunning=true;
+        const gmbcConversionChart=new Chart(document.getElementById('gmbcConversionChart').getContext('2d'),{type:'bar',data:{labels:[],datasets:[{type:'bar',label:'LPG-to-PNG Conversions',data:[],backgroundColor:'#688ECC',borderColor:'#273859',borderWidth:1,borderRadius:4,yAxisID:'yCount'},{type:'line',label:'MBC Collection Efficiency (%)',data:[],borderColor:'#681347',backgroundColor:'rgba(104,19,71,0.1)',borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#681347',tension:0.3,yAxisID:'yPct'}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:400},interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{backgroundColor:'#273859',borderColor:'#93ACCF',borderWidth:1,padding:8}},scales:{x:{grid:{display:false},ticks:{color:'#273859',font:{size:10,family:'JetBrains Mono'}}},yCount:{type:'linear',position:'left',grid:{color:'rgba(147,172,207,0.25)'},ticks:{color:'#273859',font:{size:10,family:'JetBrains Mono'}}},yPct:{type:'linear',position:'right',min:85,max:100,grid:{drawOnChartArea:false},ticks:{color:'#681347',font:{size:10,family:'JetBrains Mono'},callback:(v)=>v+'%'}}}}});
+        const funnelStageChart=new Chart(document.getElementById('funnelStageChart').getContext('2d'),{type:'bar',data:{labels:['LPG Leads','KYC Verified','Last-Mile Pipe','Billed Active'],datasets:[{label:'Domestic Consumers',data:[],backgroundColor:['#93ACCF','#688ECC','#273859','#681347'],borderRadius:4}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,animation:{duration:400},plugins:{legend:{display:false},tooltip:{backgroundColor:'#273859',borderColor:'#93ACCF',borderWidth:1}},scales:{x:{grid:{color:'rgba(147,172,207,0.25)'},ticks:{color:'#273859',font:{size:10,family:'JetBrains Mono'}}},y:{grid:{display:false},ticks:{color:'#273859',font:{size:10,weight:'600'}}}}}});
+        function renderNotifications(){ const feed=document.getElementById('notificationFeed'); const alertCount=state.consumers.filter(c=>c.status==='ALERT').length; const pills=[]; if(alertCount>0){pills.push(`<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-700 border border-red-200"><span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>ALERT: Low Regulator Pressure (&lt;18 mbar) detected on ${alertCount} Domestic Meter(s)</span>`);} pills.push(`<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>PENDING: ${state.pendingKyc.toLocaleString('en-IN')} LPG-to-PNG Households awaiting Last-Mile GI Pipe Hookup</span>`); pills.push(`<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700 border border-blue-200"><span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>SYNCED: ${state.readSuccess.toFixed(2)}% Smart Gas Meter AMR Reads • Billing Cycle Active</span>`); feed.innerHTML=pills.join(''); }
+        function renderDashboard(){ document.getElementById('kpiConnections').textContent=state.connections.toLocaleString('en-IN'); document.getElementById('kpiNewToday').textContent=`+${state.newToday} today`; document.getElementById('kpiConversionRate').textContent=`${state.conversionRate.toFixed(1)}%`; document.getElementById('kpiScmFlow').textContent=Math.round(state.scmFlow).toLocaleString('en-IN'); document.getElementById('pressurePill').textContent=`${state.pressure.toFixed(1)} mbar`; document.getElementById('kpiReadSuccess').textContent=`${state.readSuccess.toFixed(2)}%`; document.getElementById('kpiPendingKyc').textContent=state.pendingKyc.toLocaleString('en-IN'); document.getElementById('kpiTat').textContent=`${state.tat.toFixed(1)} Days`; document.getElementById('kpiCollectionPct').textContent=`${state.collectionPct.toFixed(1)}%`; document.getElementById('kpiRevenue').textContent=`? ${state.revenueCr.toFixed(2)} Cr`; document.getElementById('kpiDigitalPay').textContent=`${state.digitalPay.toFixed(1)}%`; renderNotifications(); gmbcConversionChart.data.labels=state.monthlyLabels; gmbcConversionChart.data.datasets[0].data=state.monthlyConversions; gmbcConversionChart.data.datasets[1].data=state.monthlyEfficiency; gmbcConversionChart.update(); funnelStageChart.data.datasets[0].data=state.funnelData; funnelStageChart.update(); const filterVal=document.getElementById('statusFilter').value; const tbody=document.getElementById('consumerTableBody'); tbody.innerHTML=''; state.consumers.filter(c=>filterVal==='ALL'||c.status===filterVal).forEach((c,idx)=>{ const tr=document.createElement('tr'); tr.className=idx===0?'bg-[#688ECC]/10 hover:bg-[#688ECC]/20 transition':'hover:bg-[#F7F9FC] transition'; let statusBadge=''; if(c.status==='ACTIVE'){statusBadge=`<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100 text-blue-700">Billed &amp; Paid</span>`;} else if(c.status==='PENDING'){statusBadge=`<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">Pipe / KYC</span>`;} else {statusBadge=`<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-100 text-red-700">Low Pressure</span>`;} tr.innerHTML=`<td class="py-1.5 px-2.5 font-bold text-[#273859]">${c.bp}</td><td class="py-1.5 px-2.5 font-sans font-medium text-[#141215]">${c.name}</td><td class="py-1.5 px-2.5 text-[#273859]/80">${c.meter}</td><td class="py-1.5 px-2.5 text-right font-semibold text-[#141215]">${c.scm.toFixed(1)}</td><td class="py-1.5 px-2.5 text-right font-semibold ${c.mbar < 18.5 ? 'text-[#681347]' : 'text-[#273859]'}">${c.mbar.toFixed(1)}</td><td class="py-1.5 px-2.5 text-right font-bold text-[#681347]">${c.bill > 0 ? '? ' + c.bill.toLocaleString('en-IN') : '•'}</td><td class="py-1.5 px-2.5 text-center">${statusBadge}</td>`; tbody.appendChild(tr); }); }
+        function performLiveTick(){ if(!isLiveRunning) return; const addedHomes=Math.random()>0.45?1:0; state.connections+=addedHomes; state.newToday+=addedHomes; state.scmFlow=Math.max(1800,state.scmFlow+(Math.random()-0.48)*38); state.pressure=Number((21.0+(Math.random()-0.45)*0.5).toFixed(1)); state.revenueCr=Number((state.revenueCr+(Math.random()*0.004)).toFixed(2)); const lastIdx=state.monthlyConversions.length-1; state.monthlyConversions[lastIdx]+=addedHomes; state.funnelData[3]+=addedHomes; const firstActive=state.consumers.find(c=>c.status==='ACTIVE'); if(firstActive){ firstActive.scm=Number((firstActive.scm+0.1).toFixed(1)); firstActive.bill=Math.round(firstActive.scm*51.4); } renderDashboard(); }
+        document.getElementById('toggleLiveBtn').addEventListener('click',()=>{ isLiveRunning=!isLiveRunning; const label=document.getElementById('toggleLiveLabel'); const pauseIcon=document.getElementById('pauseIcon'); const playIcon=document.getElementById('playIcon'); const liveBadge=document.getElementById('liveStreamBadge'); const liveDot=document.getElementById('liveDot'); const liveText=document.getElementById('liveStreamText'); if(isLiveRunning){ label.textContent='Pause Live'; pauseIcon.classList.remove('hidden'); playIcon.classList.add('hidden'); liveBadge.className='hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700'; liveDot.className='w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping'; liveText.textContent='LIVE CGD FEED (2.5s)'; } else { label.textContent='Resume Live'; pauseIcon.classList.add('hidden'); playIcon.classList.remove('hidden'); liveBadge.className='hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800'; liveDot.className='w-1.5 h-1.5 rounded-full bg-amber-500'; liveText.textContent='LIVE FEED PAUSED'; } });
+        document.getElementById('zoneSelect').addEventListener('change',(e)=>{ currentZoneKey=e.target.value; state=JSON.parse(JSON.stringify(cgdZones[currentZoneKey])); renderDashboard(); });
+        document.getElementById('statusFilter').addEventListener('change',renderDashboard);
+        const modal=document.getElementById('caseStudyModal'); document.getElementById('openCaseStudyModalBtn').addEventListener('click',()=>modal.classList.remove('hidden')); document.getElementById('closeCaseStudyModalBtn').addEventListener('click',()=>modal.classList.add('hidden')); document.getElementById('modalDoneBtn').addEventListener('click',()=>modal.classList.add('hidden')); modal.addEventListener('click',(e)=>{ if(e.target===modal) modal.classList.add('hidden'); });
+        setInterval(performLiveTick,2500); window.addEventListener('DOMContentLoaded',renderDashboard);
+    </script>
+</body>
+</html>

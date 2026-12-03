@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIS Network Studio — Meter Network Planner (Dummy Data)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --plum: #681347;
+            --navy: #273859;
+            --peri: #688ECC;
+            --ice: #93ACCF;
+            --tint: #F7F9FC;
+            --ink: #141215;
+            --green: #1F7A3D;
+            --amber: #F59E0B;
+            --red: #D64545;
+        }
+        * { box-sizing: border-box; }
+        html, body { height: 100%; margin: 0; }
+        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--tint); color: var(--ink); font-size: 12px; overflow: hidden; }
+        .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+        .micro { font-size: 9.5px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; color: var(--navy); }
+        .muted { color: rgba(39,56,89,.68); }
+        .app { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+        /* Top bar */
+        .topbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 14px; background: #fff; border-bottom: 1px solid rgba(147,172,207,.5); }
+        .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+        .brand-mark { width: 36px; height: 36px; flex: none; }
+        .brand-name { font-size: 16px; font-weight: 800; letter-spacing: -.03em; color: var(--plum); line-height: 1; }
+        .brand-sub { font-size: 9px; font-weight: 800; letter-spacing: .22em; color: var(--navy); margin-top: 3px; }
+        .brand-divider { width: 1px; height: 30px; background: rgba(147,172,207,.55); margin: 0 3px; }
+        .brand-title { font-size: 13px; font-weight: 800; color: var(--navy); white-space: nowrap; }
+        .brand-desc { font-size: 10.5px; color: rgba(39,56,89,.72); white-space: nowrap; }
+        .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+        .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+        .badge-live { background: #E8F5ED; color: var(--green); border: 1px solid rgba(31,122,61,.25); }
+        .badge-paused { background: #FFF4E5; color: #A56508; border: 1px solid rgba(245,158,11,.3); }
+        .live-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px rgba(31,122,61,.15); animation: livePulse 1.7s ease-in-out infinite; }
+        @keyframes livePulse { 0%,100% { box-shadow: 0 0 0 3px rgba(31,122,61,.15); } 50% { box-shadow: 0 0 0 6px rgba(31,122,61,.04); } }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid rgba(104,142,204,.55); background: #fff; color: var(--navy); border-radius: 8px; padding: 6px 10px; font: 600 11px 'Inter', sans-serif; cursor: pointer; transition: background .15s, border-color .15s, transform .1s; white-space: nowrap; }
+        .btn:hover { background: var(--tint); border-color: var(--peri); }
+        .btn:active { transform: translateY(1px); }
+        .btn-primary { background: var(--plum); border-color: var(--plum); color: #fff; }
+        .btn-primary:hover { background: #520F38; border-color: #520F38; }
+        .btn-icon { width: 28px; height: 28px; padding: 0; font-size: 14px; }
+        .btn svg { width: 13px; height: 13px; }
+
+        /* Mode bar */
+        .modebar { flex: none; display: flex; align-items: center; gap: 8px; padding: 7px 14px; background: #fff; border-bottom: 1px solid rgba(147,172,207,.42); overflow-x: auto; }
+        .mode-group { display: inline-flex; align-items: center; gap: 3px; padding: 3px; background: var(--tint); border: 1px solid rgba(147,172,207,.5); border-radius: 9px; flex: none; }
+        .mode-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; color: var(--navy); padding: 5px 10px; border-radius: 6px; font: 700 11px 'Inter', sans-serif; cursor: pointer; white-space: nowrap; }
+        .mode-btn:hover { background: rgba(255,255,255,.8); }
+        .mode-btn.active { background: var(--navy); color: #fff; box-shadow: 0 1px 3px rgba(39,56,89,.2); }
+        .mode-btn svg { width: 14px; height: 14px; }
+        .mode-hint { font-size: 10.5px; color: rgba(39,56,89,.75); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .mode-separator { width: 1px; height: 22px; background: rgba(147,172,207,.55); flex: none; }
+
+        /* Workspace */
+        .workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: 216px minmax(0,1fr) 292px; gap: 10px; padding: 10px; }
+        .panel { background: #fff; border: 1px solid rgba(147,172,207,.5); border-radius: 12px; box-shadow: 0 1px 3px rgba(39,56,89,.05); min-height: 0; }
+        .panel-head { padding: 10px 11px 9px; border-bottom: 1px solid rgba(147,172,207,.42); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .toolbox, .inspector { display: flex; flex-direction: column; overflow: hidden; }
+        .toolbox-body, .inspector-body { padding: 10px; overflow-y: auto; flex: 1; min-height: 0; }
+        .toolbox-body::-webkit-scrollbar, .inspector-body::-webkit-scrollbar, .ticker-feed::-webkit-scrollbar { width: 5px; height: 5px; }
+        .toolbox-body::-webkit-scrollbar-thumb, .inspector-body::-webkit-scrollbar-thumb, .ticker-feed::-webkit-scrollbar-thumb { background: var(--ice); border-radius: 4px; }
+
+        .tool-item { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; padding: 8px; margin-bottom: 7px; border: 1px solid rgba(147,172,207,.55); border-radius: 10px; background: #fff; cursor: grab; transition: border-color .15s, box-shadow .15s, transform .12s; }
+        .tool-item:hover { border-color: var(--peri); box-shadow: 0 3px 10px rgba(104,142,204,.16); transform: translateY(-1px); }
+        .tool-item:active { cursor: grabbing; }
+        .tool-item.armed { border-color: var(--plum); box-shadow: 0 0 0 2px rgba(104,19,71,.12); background: rgba(104,19,71,.035); }
+        .tool-icon { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none; color: #fff; }
+        .tool-icon svg { width: 18px; height: 18px; }
+        .tool-name { font-size: 11.5px; font-weight: 700; color: var(--navy); line-height: 1.2; }
+        .tool-sub { font-size: 9.5px; color: rgba(39,56,89,.65); margin-top: 2px; }
+        .tool-grip { margin-left: auto; color: var(--ice); font-size: 14px; letter-spacing: -2px; }
+        .tip-box { background: rgba(104,142,204,.09); border: 1px dashed rgba(104,142,204,.5); border-radius: 9px; padding: 9px; margin-top: 4px; }
+        .tip-box p { margin: 0; font-size: 10.5px; line-height: 1.55; color: rgba(39,56,89,.82); }
+        .tip-box strong { color: var(--plum); }
+
+        /* Map */
+        .map-panel { position: relative; overflow: hidden; background: var(--tint); }
+        #mapCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: default; }
+        #mapCanvas.mode-connect { cursor: crosshair; }
+        #mapCanvas.mode-erase { cursor: not-allowed; }
+        #mapCanvas.armed { cursor: copy; }
+        #mapCanvas.dragging-node { cursor: grabbing; }
+        .map-overlay { position: absolute; pointer-events: none; }
+        .map-chip { background: rgba(255,255,255,.92); border: 1px solid rgba(147,172,207,.6); border-radius: 7px; padding: 5px 8px; font-size: 9.5px; font-weight: 700; color: var(--navy); box-shadow: 0 2px 8px rgba(39,56,89,.07); backdrop-filter: blur(3px); }
+        .map-topleft { top: 9px; left: 9px; display: flex; gap: 6px; align-items: center; }
+        .map-topright { top: 9px; right: 9px; display: flex; gap: 5px; }
+        .map-bottomleft { bottom: 9px; left: 9px; }
+        .map-bottomright { bottom: 9px; right: 9px; }
+        .legend { display: flex; align-items: center; gap: 9px; background: rgba(255,255,255,.92); border: 1px solid rgba(147,172,207,.6); border-radius: 7px; padding: 5px 8px; box-shadow: 0 2px 8px rgba(39,56,89,.07); }
+        .legend span { display: inline-flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 700; color: var(--navy); }
+        .legend i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+        .empty-hint { position: absolute; inset: 0; display: none; place-items: center; pointer-events: none; }
+        .empty-hint.show { display: grid; }
+        .empty-hint div { background: rgba(255,255,255,.94); border: 1px dashed var(--ice); border-radius: 12px; padding: 14px 18px; text-align: center; color: var(--navy); font-size: 12px; font-weight: 600; box-shadow: 0 6px 20px rgba(39,56,89,.08); }
+        .empty-hint small { display: block; margin-top: 5px; color: rgba(39,56,89,.62); font-weight: 500; font-size: 10px; }
+
+        /* Inspector */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .stat-card { border: 1px solid rgba(147,172,207,.42); background: var(--tint); border-radius: 9px; padding: 7px 8px; }
+        .stat-label { font-size: 9px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: rgba(39,56,89,.7); }
+        .stat-value { font-size: 16px; font-weight: 800; color: var(--navy); margin-top: 2px; line-height: 1.1; }
+        .stat-value small { font-size: 9px; font-weight: 700; color: rgba(39,56,89,.6); }
+        .meter-bar { height: 5px; border-radius: 4px; background: rgba(147,172,207,.3); overflow: hidden; margin-top: 7px; }
+        .meter-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--peri), var(--plum)); border-radius: 4px; transition: width .35s; }
+        .section-title { display: flex; align-items: center; justify-content: space-between; margin: 13px 0 7px; }
+        .section-title:first-child { margin-top: 0; }
+        .field { margin-bottom: 8px; }
+        .field-label { display: flex; justify-content: space-between; align-items: baseline; font-size: 10px; font-weight: 700; color: rgba(39,56,89,.78); margin-bottom: 4px; }
+        .field-label b { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--plum); }
+        .field input[type=text], .field select, .field input[type=number] { width: 100%; border: 1px solid rgba(147,172,207,.62); background: #fff; border-radius: 7px; padding: 6px 8px; font: 600 11px 'Inter', sans-serif; color: var(--navy); outline: none; }
+        .field input:focus, .field select:focus { border-color: var(--peri); box-shadow: 0 0 0 2px rgba(104,142,204,.14); }
+        .field input[type=range] { width: 100%; accent-color: var(--plum); cursor: pointer; }
+        .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+        .info-line { display: flex; justify-content: space-between; font-size: 10.5px; padding: 4px 0; border-bottom: 1px dashed rgba(147,172,207,.45); }
+        .info-line span:first-child { color: rgba(39,56,89,.7); }
+        .info-line span:last-child { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--navy); }
+        .placeholder { border: 1px dashed rgba(147,172,207,.75); border-radius: 10px; padding: 14px 10px; text-align: center; color: rgba(39,56,89,.7); font-size: 11px; line-height: 1.6; background: rgba(247,249,252,.7); }
+        .placeholder .big { font-size: 22px; display: block; margin-bottom: 4px; }
+        .danger-btn { width: 100%; margin-top: 8px; border: 1px solid rgba(214,69,69,.4); background: rgba(214,69,69,.07); color: #B32626; border-radius: 8px; padding: 7px; font: 700 10.5px 'Inter', sans-serif; cursor: pointer; }
+        .danger-btn:hover { background: rgba(214,69,69,.14); }
+
+        /* Status bar / ticker */
+        .statusbar { flex: none; display: flex; align-items: center; gap: 10px; padding: 6px 14px; background: #fff; border-top: 1px solid rgba(147,172,207,.5); min-height: 34px; }
+        .statusbar-title { flex: none; font-size: 9.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--plum); }
+        .ticker-feed { display: flex; gap: 7px; overflow-x: auto; flex: 1; min-width: 0; }
+        .ticker-item { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 600; border: 1px solid; animation: slideIn .3s ease-out; white-space: nowrap; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+        .ticker-ok { color: var(--green); background: #EDF7F1; border-color: rgba(31,122,61,.22); }
+        .ticker-warn { color: #A56508; background: #FFF7EA; border-color: rgba(245,158,11,.3); }
+        .ticker-alert { color: #B32626; background: #FDEDED; border-color: rgba(214,69,69,.28); }
+        .ticker-info { color: var(--navy); background: var(--tint); border-color: rgba(147,172,207,.5); }
+        .ticker-time { opacity: .65; font-family: 'JetBrains Mono', monospace; font-size: 9px; }
+
+        /* Toasts */
+        .toast-stack { position: fixed; top: 78px; right: 18px; display: flex; flex-direction: column; gap: 7px; z-index: 50; pointer-events: none; }
+        .toast { background: var(--navy); color: #fff; border-radius: 9px; padding: 8px 12px; font-size: 11px; font-weight: 600; box-shadow: 0 8px 24px rgba(20,18,21,.25); animation: toastIn .25s ease-out; max-width: 280px; }
+        .toast.good { background: var(--green); }
+        .toast.warn { background: #A56508; }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+
+        @media (max-width: 1080px) {
+            body { overflow: auto; }
+            .app { height: auto; min-height: 100vh; overflow: visible; }
+            .brand-desc, .brand-divider { display: none; }
+            .workspace { grid-template-columns: 1fr; grid-template-rows: auto minmax(340px, 52vh) auto; }
+            .toolbox-body { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 7px; }
+            .tool-item { flex: none; width: 168px; margin-bottom: 0; }
+            .tip-box { display: none; }
+            .inspector-body { max-height: 300px; }
+            .toast-stack { top: auto; bottom: 50px; right: 10px; }
+        }
+        @media (max-width: 620px) {
+            .brand-title { font-size: 11px; }
+            .brand-sub { display: none; }
+            .topbar { padding: 8px; }
+            .top-actions .btn span.lbl { display: none; }
+            .legend { display: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <header class="topbar">
+        <div class="brand">
+            <svg class="brand-mark" viewBox="0 0 120 110" fill="none" aria-label="Secure Meters logo"><path d="M58 14C78 14 93 23 92 41C91.5 48.5 89.2 55.5 86.5 61.5C94.5 58.2 101.8 53.5 108 47.5C101 73.5 78.5 94 49 95.5C44.5 95.8 40 95.3 36 94.5C41.5 92.5 46.5 89.8 50.8 86.5C32.5 85.2 17.5 76.2 11 63.5C17.8 66.8 25.2 68.8 32.8 69.5C21.5 62.5 13.8 51.8 11.2 39.2C24.5 48.2 41.5 53.5 59.5 54.2C64.2 44.5 67.5 34.5 66.8 25.5C66.2 19.5 62.5 16 58 14Z" fill="#681347"/></svg>
+            <div class="leading-none"><div class="brand-name">SECURE</div><div class="brand-sub">METERS</div></div>
+            <div class="brand-divider"></div>
+            <div style="min-width:0">
+                <div class="brand-title">GIS Network Studio <span style="color:#93ACCF">/</span> Meter Network Planner</div>
+                <div class="brand-desc">Drag field assets onto the map, link them into a feeder network and watch live telemetry flow.</div>
+            </div>
+        </div>
+        <div class="top-actions">
+            <span id="liveBadge" class="badge badge-live"><span class="live-dot"></span>LIVE SIMULATION</span>
+            <button id="playBtn" class="btn" title="Pause / resume simulation"><span id="playIcon">❚❚</span><span class="lbl" id="playLabel">Pause</span></button>
+            <button id="resetBtn" class="btn" title="Restore demo network"><span>↺</span><span class="lbl">Reset demo</span></button>
+            <a class="btn" href="GIS.html" title="Open the original dashboard sample"><span>▤</span><span class="lbl">Legacy dashboard</span></a>
+        </div>
+    </header>
+
+    <div class="modebar">
+        <div class="mode-group" role="group" aria-label="Map tools">
+            <button class="mode-btn active" data-mode="select" title="Select and move assets">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-6 1-2 6-6-16z"/></svg>Select / Move
+            </button>
+            <button class="mode-btn" data-mode="connect" title="Click two assets to create a feeder link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7 16L17 8"/></svg>Connect
+            </button>
+            <button class="mode-btn" data-mode="erase" title="Click an asset or link to remove it">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Erase
+            </button>
+        </div>
+        <div class="mode-separator"></div>
+        <div class="mode-group">
+            <button class="btn btn-icon" id="zoomOutBtn" title="Zoom out">−</button>
+            <span class="mono" id="zoomLabel" style="font-size:10.5px;min-width:42px;text-align:center">100%</span>
+            <button class="btn btn-icon" id="zoomInBtn" title="Zoom in">+</button>
+            <button class="btn btn-icon" id="zoomResetBtn" title="Reset view">⌖</button>
+        </div>
+        <div class="mode-separator"></div>
+        <button class="btn" id="exportBtn" title="Download the current map as PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg><span class="lbl">Export PNG</span></button>
+        <button class="btn" id="clearBtn" title="Remove every asset and link"><span>✕</span><span class="lbl">Clear map</span></button>
+        <div class="mode-hint" id="modeHint">Drag an asset from the toolbox onto the map — or click a tool, then click the map.</div>
+    </div>
+
+    <main class="workspace">
+        <aside class="panel toolbox">
+            <div class="panel-head"><div class="micro">Asset toolbox</div><span class="badge badge-info mono" style="background:rgba(104,142,204,.1);border:1px solid rgba(104,142,204,.3);color:var(--navy)">DRAG &amp; DROP</span></div>
+            <div class="toolbox-body" id="toolbox"></div>
+        </aside>
+
+        <section class="panel map-panel" id="mapWrap">
+            <canvas id="mapCanvas" aria-label="Interactive GIS map canvas"></canvas>
+            <div class="map-overlay map-topleft">
+                <span class="map-chip">MAP · NORTH GRID-A</span>
+                <span class="map-chip" id="coordChip">X 0.00 · Y 0.00</span>
+            </div>
+            <div class="map-overlay map-topright">
+                <span class="map-chip mono" id="mapStatusChip">10 ASSETS · 9 FEEDERS</span>
+            </div>
+            <div class="map-overlay map-bottomleft">
+                <div class="legend">
+                    <span><i style="background:var(--green)"></i>Normal</span>
+                    <span><i style="background:var(--amber)"></i>Warning</span>
+                    <span><i style="background:var(--red)"></i>Alert</span>
+                    <span style="border-left:1px solid var(--ice);padding-left:8px"><i style="background:var(--peri)"></i>Power flow</span>
+                </div>
+            </div>
+            <div class="map-overlay map-bottomright"><span class="map-chip">Scroll to zoom · Drag markers to move</span></div>
+            <div class="empty-hint" id="emptyHint"><div>Empty map<small>Drag meters from the toolbox to start building a network</small></div></div>
+        </section>
+
+        <aside class="panel inspector">
+            <div class="panel-head"><div class="micro">Network inspector</div><span class="badge" style="background:rgba(104,19,71,.08);border:1px solid rgba(104,19,71,.18);color:var(--plum)">DUMMY DATA</span></div>
+            <div class="inspector-body" id="inspector">
+                <div class="section-title"><span class="micro">Live summary</span><span class="mono" id="clockLabel" style="font-size:10px;color:rgba(39,56,89,.6)">--:--:--</span></div>
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-label">Assets placed</div><div class="stat-value mono" id="statNodes">0</div></div>
+                    <div class="stat-card"><div class="stat-label">Feeder links</div><div class="stat-value mono" id="statLinks">0</div></div>
+                    <div class="stat-card"><div class="stat-label">Total load</div><div class="stat-value mono" id="statLoad">0<small> kW</small></div></div>
+                    <div class="stat-card"><div class="stat-label">Avg. health</div><div class="stat-value mono" id="statHealth">0<small> %</small></div></div>
+                </div>
+                <div class="stat-card" style="margin-top:6px">
+                    <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="stat-label">Network coverage</span><span class="mono" id="statCoverage" style="font-size:10px;font-weight:800;color:var(--plum)">0%</span></div>
+                    <div class="meter-bar"><i id="coverageBar" style="width:0%"></i></div>
+                    <div style="display:flex;justify-content:space-between;margin-top:6px"><span class="stat-label">Active alerts</span><span class="mono" id="statAlerts" style="font-size:10px;font-weight:800;color:var(--red)">0</span></div>
+                </div>
+                <div class="section-title"><span class="micro">Selected item</span><span id="selectionKind" class="mono" style="font-size:9.5px;color:rgba(39,56,89,.6)">NONE</span></div>
+                <div id="selectionArea"><div class="placeholder"><span class="big">◎</span>Click an asset or feeder link to inspect it.<br>Parameters can be edited live.</div></div>
+            </div>
+        </aside>
+    </main>
+
+    <footer class="statusbar">
+        <span class="statusbar-title">GIS NETWORK FEED</span>
+        <div class="ticker-feed" id="tickerFeed"></div>
+        <span class="mono" style="flex:none;font-size:9px;color:rgba(39,56,89,.55)">SIMULATED TELEMETRY</span>
+    </footer>
+</div>
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+<script>
+(function () {
+    'use strict';
+
+    var TYPES = {
+        substation:  { label: 'Substation',      sub: '33 / 11 kV source',     color: '#681347', prefix: 'SS',  load: 310, health: 99, status: 'Normal',  phase: 'R+Y+B', priority: 'Critical', icon: '<path d="M12 2l7 10-7 10-7-10 7-10z"/><path d="M13 7l-3 6h4l-2 5"/>' },
+        transformer: { label: 'Transformer',     sub: '11 kV / 415 V',         color: '#273859', prefix: 'TR',  load: 118, health: 96, status: 'Normal',  phase: 'R+Y+B', priority: 'High',     icon: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10c2-2 3 2 5 0s3 2 5 0M7 15c2-2 3 2 5 0s3 2 5 0"/>' },
+        feeder:      { label: 'Feeder Pillar',   sub: 'Street distribution',   color: '#688ECC', prefix: 'FP',  load: 64,  health: 94, status: 'Normal',  phase: 'R+Y+B', priority: 'Medium',  icon: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10 8h4M10 12h4M10 16h4"/>' },
+        meter:       { label: 'Smart Meter',     sub: 'Domestic / 1-phase',    color: '#93ACCF', prefix: 'SM',  load: 3.6, health: 98, status: 'Normal',  phase: 'R',     priority: 'Standard',icon: '<circle cx="12" cy="12" r="9"/><path d="M13 6l-4 7h4l-2 5 5-8h-4l1-4z"/>' },
+        sensor:      { label: 'IoT Sensor',      sub: 'Tamper / voltage',      color: '#1F7A3D', prefix: 'IO',  load: 0.8, health: 97, status: 'Normal',  phase: 'R',     priority: 'Standard',icon: '<circle cx="12" cy="12" r="3"/><path d="M6.5 6.5a8 8 0 000 11M17.5 6.5a8 8 0 010 11M4 4a11 11 0 000 16M20 4a11 11 0 010 16"/>' },
+        capacitor:   { label: 'Capacitor Bank',  sub: 'Power factor bank',     color: '#F59E0B', prefix: 'CB',  load: 22,  health: 92, status: 'Normal',  phase: 'R+Y+B', priority: 'Medium',  icon: '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 10v4M11 10v4M15 10v4"/>' }
+    };
+
+    var STATUS_COLOR = { 'Normal': '#1F7A3D', 'Warning': '#F59E0B', 'Alert': '#D64545' };
+    var MODE_HINTS = {
+        select: 'Select / Move: click a marker to inspect, drag to reposition. Click empty space to deselect.',
+        connect: 'Connect: click the first asset, then a second one to draw a feeder link.',
+        erase: 'Erase: click any asset or feeder link to remove it from the network.'
+    };
+
+    var canvas = document.getElementById('mapCanvas');
+    var ctx = canvas.getContext('2d');
+    var wrap = document.getElementById('mapWrap');
+    var inspector = document.getElementById('inspector');
+    var selectionArea = document.getElementById('selectionArea');
+
+    var nodes = [], links = [], logs = [];
+    var mode = 'select', armedType = null, selected = null, pendingLink = null;
+    var dragNode = null, dragOffset = { x: 0, y: 0 }, dragType = null;
+    var time = 0, lastFrame = 0, playing = true;
+    var pan = { x: 0, y: 0 }, zoom = 1;
+    var pointer = { x: 0, y: 0, inside: false, dragOver: false };
+    var width = 800, height = 520, dpr = 1;
+    var idCounter = {};
+
+    /* ---------------------------------- Demo data ---------------------------------- */
+    function makeNode(id, type, nx, ny, overrides) {
+        var t = TYPES[type];
+        var n = { id: id, type: type, nx: nx, ny: ny, load: t.load, health: t.health,
+                  status: t.status, phase: t.phase, priority: t.priority, seed: Math.random() * 6.28 };
+        if (overrides) Object.keys(overrides).forEach(function (k) { n[k] = overrides[k]; });
+        return n;
+    }
+    function demoData() {
+        nodes = [
+            makeNode('SS-01', 'substation',  .14, .22, { load: 312, health: 99, priority: 'Critical' }),
+            makeNode('TR-08', 'transformer', .34, .34, { load: 126, health: 96 }),
+            makeNode('TR-09', 'transformer', .58, .58, { load: 104, health: 94 }),
+            makeNode('FP-17', 'feeder',      .52, .25, { load: 62, health: 91, status: 'Warning' }),
+            makeNode('FP-18', 'feeder',      .75, .34, { load: 48, health: 97 }),
+            makeNode('FP-19', 'feeder',      .32, .72, { load: 55, health: 95 }),
+            makeNode('SM-1042', 'meter',     .22, .50, { load: 3.4, health: 98 }),
+            makeNode('SM-1043', 'meter',     .43, .55, { load: 4.1, health: 99 }),
+            makeNode('SM-1044', 'meter',     .66, .78, { load: 2.8, health: 93, status: 'Alert' }),
+            makeNode('SM-1045', 'meter',     .84, .62, { load: 5.2, health: 97 }),
+            makeNode('IO-221', 'sensor',     .62, .18, { load: 0.7, health: 100 }),
+            makeNode('CB-03',  'capacitor',  .82, .82, { load: 21, health: 92 })
+        ];
+        var pairs = [['SS-01','TR-08'],['TR-08','FP-17'],['FP-17','IO-221'],['FP-17','FP-18'],
+                     ['TR-08','SM-1042'],['TR-08','SM-1043'],['TR-08','FP-19'],['TR-09','FP-18'],
+                     ['TR-09','SM-1044'],['FP-18','SM-1045'],['TR-09','CB-03']];
+        links = pairs.map(function (p, i) { return { id: 'L-' + (i + 1), a: p[0], b: p[1], load: 30 + Math.round(Math.random() * 80), status: i === 8 ? 'Alert' : 'Normal', phase: Math.random() }; });
+        idCounter = { substation: 1, transformer: 9, feeder: 19, meter: 1045, sensor: 221, capacitor: 3 };
+        selected = null; pendingLink = null; dragNode = null;
+    }
+
+    /* ---------------------------------- Helpers ---------------------------------- */
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+    function fmt(n, d) { return Number(n).toLocaleString('en-IN', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+    function byId(id) { return nodes.filter(function (n) { return n.id === id; })[0]; }
+    function nodePos(n) { return { x: n.nx * width, y: n.ny * height }; }
+    function screenToWorld(clientX, clientY) {
+        var r = canvas.getBoundingClientRect();
+        return { x: (clientX - r.left - pan.x) / zoom, y: (clientY - r.top - pan.y) / zoom };
+    }
+    function distToSegment(p, a, b) {
+        var dx = b.x - a.x, dy = b.y - a.y, len2 = dx * dx + dy * dy;
+        var t = len2 ? clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / len2, 0, 1) : 0;
+        return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+    }
+    function hitNode(p) {
+        var best = null, bestD = 20 / zoom;
+        nodes.forEach(function (n) { var q = nodePos(n), d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bestD) { bestD = d; best = n; } });
+        return best;
+    }
+    function hitLink(p) {
+        var best = null, bestD = 9 / zoom;
+        links.forEach(function (l) {
+            var a = byId(l.a), b = byId(l.b); if (!a || !b) return;
+            var d = distToSegment(p, nodePos(a), nodePos(b));
+            if (d < bestD) { bestD = d; best = l; }
+        });
+        return best;
+    }
+    function nextId(type) {
+        idCounter[type] = (idCounter[type] || 0) + 1;
+        return TYPES[type].prefix + '-' + idCounter[type];
+    }
+    function nowTime() { return new Date().toLocaleTimeString('en-IN', { hour12: false }); }
+    function log(text, kind) {
+        logs.unshift({ text: text, kind: kind || 'info', t: nowTime() });
+        if (logs.length > 6) logs.pop();
+        var feed = document.getElementById('tickerFeed');
+        feed.innerHTML = logs.map(function (e) {
+            return '<span class="ticker-item ticker-' + e.kind + '"><span class="ticker-time">' + e.t + '</span>' + e.text + '</span>';
+        }).join('');
+    }
+    function toast(text, kind) {
+        var el = document.createElement('div');
+        el.className = 'toast' + (kind ? ' ' + kind : '');
+        el.textContent = text;
+        document.getElementById('toastStack').appendChild(el);
+        setTimeout(function () { el.remove(); }, 2600);
+    }
+
+    /* ---------------------------------- Toolbox ---------------------------------- */
+    function iconSvg(type, size) {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="' + (size || 18) + '" height="' + (size || 18) + '">' + TYPES[type].icon + '</svg>';
+    }
+    function buildToolbox() {
+        var box = document.getElementById('toolbox');
+        box.innerHTML = Object.keys(TYPES).map(function (type) {
+            var t = TYPES[type];
+            return '<button class="tool-item" draggable="true" data-type="' + type + '" title="Drag onto the map or click to arm">' +
+                     '<span class="tool-icon" style="background:' + t.color + '">' + iconSvg(type) + '</span>' +
+                     '<span style="min-width:0"><span class="tool-name">' + t.label + '</span><span class="tool-sub">' + t.sub + '</span></span>' +
+                     '<span class="tool-grip">⠿</span>' +
+                   '</button>';
+        }).join('') +
+        '<div class="tip-box"><p><strong>WORKFLOW</strong><br>1 · Drag an asset onto the map<br>2 · Switch to <strong>Connect</strong> and click two assets<br>3 · Select an asset to edit its parameters<br>4 · Watch animated power flow on every feeder</p></div>';
+
+        Array.prototype.forEach.call(box.querySelectorAll('.tool-item'), function (item) {
+            var type = item.getAttribute('data-type');
+            item.addEventListener('dragstart', function (e) {
+                e.dataTransfer.setData('text/plain', type);
+                e.dataTransfer.setData('application/x-gis-asset', type);
+                e.dataTransfer.effectAllowed = 'copy';
+                dragType = type;
+                armedType = null;
+                canvas.classList.remove('armed');
+                log('Picked up ' + TYPES[type].label + ' from toolbox', 'info');
+            });
+            item.addEventListener('dragend', function () { dragType = null; pointer.dragOver = null; });
+            item.addEventListener('click', function () {
+                armedType = armedType === type ? null : type;
+                Array.prototype.forEach.call(box.querySelectorAll('.tool-item'), function (el) {
+                    el.classList.toggle('armed', el.getAttribute('data-type') === armedType);
+                });
+                canvas.classList.toggle('armed', !!armedType);
+                if (armedType) { mode = 'select'; syncModeButtons(); log(TYPES[type].label + ' armed — click a map location to place it', 'info'); }
+                else log('Tool disarmed', 'info');
+            });
+        });
+    }
+
+    /* ---------------------------------- Inspector ---------------------------------- */
+    function updateStats() {
+        var totalLoad = nodes.reduce(function (s, n) { return s + Number(n.load || 0); }, 0);
+        var health = nodes.length ? nodes.reduce(function (s, n) { return s + Number(n.health || 0); }, 0) / nodes.length : 0;
+        var coverage = nodes.length < 2 ? 0 : clamp(Math.round(links.length / (nodes.length - 1) * 100), 0, 100);
+        var alerts = nodes.filter(function (n) { return n.status === 'Alert'; }).length + links.filter(function (l) { return l.status === 'Alert'; }).length;
+        document.getElementById('statNodes').textContent = nodes.length;
+        document.getElementById('statLinks').textContent = links.length;
+        document.getElementById('statLoad').innerHTML = fmt(totalLoad, 1) + '<small> kW</small>';
+        document.getElementById('statHealth').innerHTML = fmt(health, 1) + '<small> %</small>';
+        document.getElementById('statCoverage').textContent = coverage + '%';
+        document.getElementById('coverageBar').style.width = coverage + '%';
+        document.getElementById('statAlerts').textContent = alerts;
+        document.getElementById('mapStatusChip').textContent = nodes.length + ' ASSETS · ' + links.length + ' FEEDERS';
+        document.getElementById('clockLabel').textContent = nowTime();
+        document.getElementById('emptyHint').classList.toggle('show', nodes.length === 0);
+    }
+    function renderSelection() {
+        if (!selected) {
+            document.getElementById('selectionKind').textContent = 'NONE';
+            selectionArea.innerHTML = '<div class="placeholder"><span class="big">◎</span>Click an asset or feeder link to inspect it.<br>Parameters can be edited live.</div>';
+            return;
+        }
+        if (selected.kind === 'node') {
+            var n = byId(selected.id);
+            if (!n) { selected = null; renderSelection(); return; }
+            var t = TYPES[n.type];
+            document.getElementById('selectionKind').textContent = 'ASSET';
+            selectionArea.innerHTML =
+                '<div style="display:flex;align-items:center;gap:9px;margin-bottom:9px">' +
+                  '<span class="tool-icon" style="background:' + t.color + '">' + iconSvg(n.type, 17) + '</span>' +
+                  '<div><div style="font-weight:800;font-size:12px;color:var(--navy)">' + t.label + '</div>' +
+                  '<div class="mono" style="font-size:10px;color:rgba(39,56,89,.65)">' + n.id + '</div></div></div>' +
+                '<div class="field"><label class="field-label" for="fId">Asset ID</label><input id="fId" type="text" maxlength="18" value="' + n.id + '"></div>' +
+                '<div class="field"><label class="field-label">Load <b id="fLoadVal">' + fmt(n.load, 1) + ' kW</b></label><input id="fLoad" type="range" min="0" max="400" step="0.1" value="' + n.load + '"></div>' +
+                '<div class="field"><label class="field-label">Health <b id="fHealthVal">' + n.health + ' %</b></label><input id="fHealth" type="range" min="0" max="100" step="1" value="' + n.health + '"></div>' +
+                '<div class="field-row">' +
+                  '<div class="field"><label class="field-label" for="fStatus">Status</label><select id="fStatus">' + ['Normal','Warning','Alert'].map(function (s) { return '<option' + (n.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>' +
+                  '<div class="field"><label class="field-label" for="fPhase">Phase</label><select id="fPhase">' + ['R','Y','B','R+Y','R+Y+B'].map(function (s) { return '<option' + (n.phase === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>' +
+                '</div>' +
+                '<div class="field"><label class="field-label" for="fPriority">Priority</label><select id="fPriority">' + ['Standard','Medium','High','Critical'].map(function (s) { return '<option' + (n.priority === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>' +
+                '<div class="info-line"><span>Map coordinates</span><span>' + fmt(n.nx * 100, 1) + ' , ' + fmt(n.ny * 100, 1) + '</span></div>' +
+                '<div class="info-line"><span>Linked feeders</span><span>' + links.filter(function (l) { return l.a === n.id || l.b === n.id; }).length + '</span></div>' +
+                '<button class="danger-btn" id="deleteBtn">Remove asset from network</button>';
+        } else {
+            var l = links.filter(function (x) { return x.id === selected.id; })[0];
+            if (!l) { selected = null; renderSelection(); return; }
+            var a = byId(l.a), b = byId(l.b);
+            var len = a && b ? Math.hypot(a.nx - b.nx, a.ny - b.ny) * 3.4 : 0;
+            document.getElementById('selectionKind').textContent = 'FEEDER';
+            selectionArea.innerHTML =
+                '<div style="font-weight:800;font-size:12px;color:var(--navy);margin-bottom:8px">Feeder link <span class="mono" style="color:var(--plum)">' + l.id + '</span></div>' +
+                '<div class="info-line"><span>From</span><span>' + (a ? a.id : '—') + '</span></div>' +
+                '<div class="info-line"><span>To</span><span>' + (b ? b.id : '—') + '</span></div>' +
+                '<div class="info-line"><span>Approx. length</span><span>' + fmt(len, 2) + ' km</span></div>' +
+                '<div class="field" style="margin-top:9px"><label class="field-label">Line load <b id="fLoadVal">' + fmt(l.load, 0) + ' kW</b></label><input id="fLinkLoad" type="range" min="0" max="300" step="1" value="' + l.load + '"></div>' +
+                '<div class="field"><label class="field-label" for="fStatus">Line status</label><select id="fStatus">' + ['Normal','Warning','Alert'].map(function (s) { return '<option' + (l.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>' +
+                '<button class="danger-btn" id="deleteBtn">Remove feeder link</button>';
+        }
+    }
+    inspector.addEventListener('input', function (e) {
+        if (!selected) return;
+        var id = e.target.id;
+        if (selected.kind === 'node') {
+            var n = byId(selected.id); if (!n) return;
+            if (id === 'fId') {
+                var oldId = n.id;
+                var newId = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 18);
+                if (newId && !byId(newId)) {
+                    n.id = newId;
+                    links.forEach(function (l) { if (l.a === oldId) l.a = newId; if (l.b === oldId) l.b = newId; });
+                    if (pendingLink === oldId) pendingLink = newId;
+                    if (selected) selected.id = newId;
+                }
+            }
+            if (id === 'fLoad') { n.load = Number(e.target.value); document.getElementById('fLoadVal').textContent = fmt(n.load, 1) + ' kW'; }
+            if (id === 'fHealth') { n.health = Number(e.target.value); document.getElementById('fHealthVal').textContent = n.health + ' %'; }
+            if (id === 'fLinkLoad') { var l0 = links.filter(function (x) { return x.id === selected.id; })[0]; if (l0) { l0.load = Number(e.target.value); document.getElementById('fLoadVal').textContent = fmt(l0.load, 0) + ' kW'; } }
+        } else if (id === 'fLinkLoad') {
+            var l = links.filter(function (x) { return x.id === selected.id; })[0];
+            if (l) { l.load = Number(e.target.value); document.getElementById('fLoadVal').textContent = fmt(l.load, 0) + ' kW'; }
+        }
+        updateStats();
+    });
+    inspector.addEventListener('change', function (e) {
+        if (!selected) return;
+        var obj = selected.kind === 'node' ? byId(selected.id) : links.filter(function (x) { return x.id === selected.id; })[0];
+        if (!obj) return;
+        if (e.target.id === 'fStatus') { obj.status = e.target.value; log((obj.id || obj.a) + ' status set to ' + obj.status, obj.status === 'Alert' ? 'alert' : obj.status === 'Warning' ? 'warn' : 'ok'); }
+        if (e.target.id === 'fPhase' && selected.kind === 'node') obj.phase = e.target.value;
+        if (e.target.id === 'fPriority' && selected.kind === 'node') obj.priority = e.target.value;
+        renderSelection();
+    });
+    inspector.addEventListener('click', function (e) {
+        if (e.target.id !== 'deleteBtn' || !selected) return;
+        if (selected.kind === 'node') {
+            nodes = nodes.filter(function (n) { return n.id !== selected.id; });
+            links = links.filter(function (l) { return l.a !== selected.id && l.b !== selected.id; });
+            log('Asset ' + selected.id + ' removed', 'warn');
+        } else {
+            links = links.filter(function (l) { return l.id !== selected.id; });
+            log('Feeder ' + selected.id + ' removed', 'warn');
+        }
+        selected = null; renderSelection(); updateStats();
+    });
+
+    /* ---------------------------------- Canvas drawing ---------------------------------- */
+    var districts = [
+        { name: 'NORTH GRID · A', pts: [[.04,.06],[.38,.05],[.41,.35],[.11,.39]], fill: '#EEF3FA' },
+        { name: 'CENTRAL MARKET', pts: [[.44,.08],[.94,.07],[.96,.43],[.47,.42]], fill: '#F2EFF5' },
+        { name: 'WEST RESIDENCY', pts: [[.05,.44],[.42,.45],[.40,.94],[.07,.92]], fill: '#F0F4F0' },
+        { name: 'EAST INDUSTRIAL', pts: [[.47,.49],[.95,.48],[.94,.93],[.49,.94]], fill: '#EDF1F8' }
+    ];
+    var roads = [
+        [[0,.31],[.24,.32],[.48,.30],[.72,.33],[1,.31]],
+        [[0,.70],[.26,.68],[.52,.71],[.76,.69],[1,.71]],
+        [[.20,0],[.21,.30],[.23,.70],[.22,1]],
+        [[.60,0],[.59,.31],[.62,.70],[.61,1]],
+        [[.03,.08],[.30,.12],[.60,.10],[.92,.13]],
+        [[.08,.88],[.34,.85],[.65,.88],[.92,.86]]
+    ];
+    function polyPath(pts) {
+        ctx.beginPath();
+        pts.forEach(function (p, i) { var x = p[0] * width, y = p[1] * height; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+        ctx.closePath();
+    }
+    function roundedRectPath(x, y, w, h, r) {
+        ctx.beginPath();
+        if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
+        ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+    }
+    function drawBaseMap() {
+        ctx.fillStyle = '#F7F9FC';
+        ctx.fillRect(-3000, -3000, width + 6000, height + 6000);
+        var step = 44;
+        ctx.lineWidth = 1;
+        for (var x = -2000; x <= width + 2000; x += step) {
+            ctx.strokeStyle = (Math.round(x / step) % 4 === 0) ? 'rgba(147,172,207,.30)' : 'rgba(147,172,207,.15)';
+            ctx.beginPath(); ctx.moveTo(x, -2000); ctx.lineTo(x, height + 2000); ctx.stroke();
+        }
+        for (var y = -2000; y <= height + 2000; y += step) {
+            ctx.strokeStyle = (Math.round(y / step) % 4 === 0) ? 'rgba(147,172,207,.30)' : 'rgba(147,172,207,.15)';
+            ctx.beginPath(); ctx.moveTo(-2000, y); ctx.lineTo(width + 2000, y); ctx.stroke();
+        }
+        districts.forEach(function (d) {
+            polyPath(d.pts); ctx.fillStyle = d.fill; ctx.fill();
+            ctx.strokeStyle = 'rgba(104,142,204,.55)'; ctx.lineWidth = 1.4; ctx.setLineDash([7, 5]); ctx.stroke(); ctx.setLineDash([]);
+            var cx = d.pts.reduce(function (s, p) { return s + p[0]; }, 0) / d.pts.length * width;
+            var cy = d.pts.reduce(function (s, p) { return s + p[1]; }, 0) / d.pts.length * height;
+            ctx.font = '700 10px "JetBrains Mono", monospace'; ctx.fillStyle = 'rgba(39,56,89,.34)';
+            ctx.textAlign = 'center'; ctx.fillText(d.name, cx, cy - 2);
+        });
+        // River
+        ctx.beginPath(); ctx.moveTo(width * .67, -20); ctx.bezierCurveTo(width * .55, height * .25, width * .74, height * .62, width * .64, height + 20);
+        ctx.strokeStyle = '#DCEBF5'; ctx.lineWidth = 28; ctx.lineCap = 'round'; ctx.stroke();
+        ctx.strokeStyle = '#C6E0F1'; ctx.lineWidth = 15; ctx.stroke();
+        // Roads
+        roads.forEach(function (r) {
+            ctx.beginPath(); r.forEach(function (p, i) { if (i === 0) ctx.moveTo(p[0] * width, p[1] * height); else ctx.lineTo(p[0] * width, p[1] * height); });
+            ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+            ctx.strokeStyle = 'rgba(147,172,207,.55)'; ctx.lineWidth = 13; ctx.stroke();
+            ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 9; ctx.stroke();
+            ctx.strokeStyle = 'rgba(147,172,207,.45)'; ctx.lineWidth = 1; ctx.setLineDash([6, 8]); ctx.stroke(); ctx.setLineDash([]);
+        });
+        // Park
+        var px = width * .78, py = height * .09, pw = width * .12, ph = height * .15;
+        ctx.fillStyle = 'rgba(31,122,61,.10)'; ctx.strokeStyle = 'rgba(31,122,61,.28)'; ctx.lineWidth = 1;
+        roundedRectPath(px, py, pw, ph, 10); ctx.fill(); ctx.stroke();
+        for (var i = 0; i < 12; i++) {
+            ctx.beginPath();
+            ctx.arc(px + 12 + (i % 4) * (pw - 24) / 3, py + 14 + Math.floor(i / 4) * (ph - 28) / 2, 3.2, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(31,122,61,.30)'; ctx.fill();
+        }
+        ctx.font = '700 9px "JetBrains Mono", monospace'; ctx.fillStyle = 'rgba(31,122,61,.6)'; ctx.textAlign = 'left';
+        ctx.fillText('GREEN BELT', px + 10, py + ph - 8);
+        // Zone boundary
+        ctx.strokeStyle = 'rgba(104,19,71,.35)'; ctx.lineWidth = 1.4; ctx.setLineDash([10, 7]);
+        ctx.strokeRect(width * .03, height * .04, width * .94, height * .92); ctx.setLineDash([]);
+        // Compass / scale
+        ctx.save();
+        ctx.translate(width - 34, height - 56);
+        ctx.strokeStyle = 'rgba(39,56,89,.4)'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(4, 4); ctx.lineTo(0, 1); ctx.lineTo(-4, 4); ctx.closePath();
+        ctx.fillStyle = 'rgba(104,19,71,.75)'; ctx.fill();
+        ctx.font = '700 8px "JetBrains Mono", monospace'; ctx.fillStyle = 'rgba(39,56,89,.65)'; ctx.textAlign = 'center'; ctx.fillText('N', 0, -17);
+        ctx.restore();
+        ctx.strokeStyle = 'rgba(39,56,89,.55)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(18, height - 24); ctx.lineTo(78, height - 24); ctx.moveTo(18, height - 28); ctx.lineTo(18, height - 20); ctx.moveTo(78, height - 28); ctx.lineTo(78, height - 20); ctx.stroke();
+        ctx.font = '700 8px "JetBrains Mono", monospace'; ctx.fillStyle = 'rgba(39,56,89,.65)'; ctx.textAlign = 'left'; ctx.fillText('2 km', 32, height - 29);
+    }
+    function drawLinks() {
+        links.forEach(function (l) {
+            var a = byId(l.a), b = byId(l.b); if (!a || !b) return;
+            var p = nodePos(a), q = nodePos(b);
+            var color = STATUS_COLOR[l.status] || '#688ECC';
+            var isSel = selected && selected.kind === 'link' && selected.id === l.id;
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = isSel ? 'rgba(104,19,71,.20)' : 'rgba(255,255,255,.9)';
+            ctx.lineWidth = isSel ? 13 : 9;
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+            ctx.strokeStyle = color; ctx.globalAlpha = .75; ctx.lineWidth = isSel ? 4 : 2.6;
+            ctx.setLineDash([9, 7]); ctx.lineDashOffset = -time * 0.035;
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+            ctx.setLineDash([]); ctx.globalAlpha = 1;
+            // Animated power packets
+            for (var k = 0; k < 3; k++) {
+                var t = ((time * 0.00019) + k / 3 + l.phase) % 1;
+                var x = p.x + (q.x - p.x) * t, y = p.y + (q.y - p.y) * t;
+                ctx.beginPath(); ctx.arc(x, y, isSel ? 4 : 3.1, 0, Math.PI * 2);
+                ctx.fillStyle = color; ctx.shadowColor = color; ctx.shadowBlur = 10; ctx.fill(); ctx.shadowBlur = 0;
+                ctx.beginPath(); ctx.arc(x, y, 1.2, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+            }
+            ctx.restore();
+        });
+        if (pendingLink) {
+            var s = byId(pendingLink);
+            if (s) {
+                var ps = nodePos(s);
+                ctx.save(); ctx.strokeStyle = '#681347'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]); ctx.lineDashOffset = -time * .05;
+                ctx.beginPath(); ctx.moveTo(ps.x, ps.y); ctx.lineTo(pointer.x, pointer.y); ctx.stroke(); ctx.restore();
+            }
+        }
+    }
+    function markerShape(type, x, y, r) {
+        ctx.beginPath();
+        if (type === 'substation') { ctx.moveTo(x, y - r * 1.25); ctx.lineTo(x + r * 1.2, y); ctx.lineTo(x, y + r * 1.25); ctx.lineTo(x - r * 1.2, y); ctx.closePath(); }
+        else if (type === 'transformer') { roundedRectPath(x - r, y - r, r * 2, r * 2, 4); }
+        else if (type === 'feeder') { ctx.moveTo(x, y - r * 1.2); ctx.lineTo(x + r, y + r * .9); ctx.lineTo(x - r, y + r * .9); ctx.closePath(); }
+        else if (type === 'capacitor') {
+            for (var i = 0; i < 6; i++) { var ang = i * Math.PI / 3; var px = x + Math.cos(ang) * r * 1.1, py = y + Math.sin(ang) * r * 1.1; if (!i) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+            ctx.closePath();
+        } else { ctx.arc(x, y, r, 0, Math.PI * 2); }
+    }
+    function drawNode(n) {
+        var p = nodePos(n), t = TYPES[n.type];
+        var r = n.type === 'substation' ? 13 : n.type === 'transformer' ? 11 : n.type === 'meter' || n.type === 'sensor' ? 9 : 10;
+        var isSel = selected && selected.kind === 'node' && selected.id === n.id;
+        var statusColor = STATUS_COLOR[n.status] || STATUS_COLOR.Normal;
+        ctx.save();
+        // pulse ring
+        var pulse = (Math.sin(time * 0.003 + n.seed) + 1) / 2;
+        ctx.beginPath(); ctx.arc(p.x, p.y, r + 7 + pulse * 6, 0, Math.PI * 2);
+        ctx.strokeStyle = statusColor; ctx.globalAlpha = .10 + pulse * .16; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1;
+        if (isSel) {
+            ctx.beginPath(); ctx.arc(p.x, p.y, r + 11, 0, Math.PI * 2);
+            ctx.strokeStyle = '#681347'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 4]); ctx.lineDashOffset = -time * .02; ctx.stroke(); ctx.setLineDash([]);
+        }
+        ctx.shadowColor = 'rgba(39,56,89,.35)'; ctx.shadowBlur = 7; ctx.shadowOffsetY = 2;
+        markerShape(n.type, p.x, p.y, r);
+        ctx.fillStyle = t.color; ctx.fill(); ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+        // inner glyph
+        ctx.save(); ctx.translate(p.x, p.y); ctx.scale(r / 11, r / 11);
+        ctx.strokeStyle = '#fff'; ctx.fillStyle = '#fff'; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        if (n.type === 'meter') { ctx.beginPath(); ctx.moveTo(2, -6); ctx.lineTo(-3, 1); ctx.lineTo(1, 1); ctx.lineTo(-1, 6); ctx.lineTo(4, -2); ctx.lineTo(0, -2); ctx.closePath(); ctx.fill(); }
+        else if (n.type === 'substation') { ctx.beginPath(); ctx.moveTo(2, -6); ctx.lineTo(-3, 1); ctx.lineTo(1, 1); ctx.lineTo(-1, 6); ctx.lineTo(4, -2); ctx.lineTo(0, -2); ctx.closePath(); ctx.fill(); }
+        else if (n.type === 'sensor') { ctx.beginPath(); ctx.arc(0, 0, 2.2, 0, Math.PI * 2); ctx.fill(); }
+        else { ctx.beginPath(); ctx.moveTo(-4, -3); ctx.lineTo(4, -3); ctx.moveTo(-4, 0); ctx.lineTo(4, 0); ctx.moveTo(-4, 3); ctx.lineTo(4, 3); ctx.stroke(); }
+        ctx.restore();
+        // status dot
+        ctx.beginPath(); ctx.arc(p.x + r * .85, p.y - r * .85, 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = statusColor; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+        // label
+        ctx.font = '700 9.5px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(255,255,255,.92)';
+        var label = n.id, lw = ctx.measureText(label).width;
+        ctx.fillRect(p.x - lw / 2 - 4, p.y + r + 5, lw + 8, 14);
+        ctx.fillStyle = '#273859'; ctx.fillText(label, p.x, p.y + r + 15);
+        ctx.restore();
+    }
+    function drawGhost() {
+        if (!pointer.inside || (!armedType && !pointer.dragOver)) return;
+        var type = armedType || pointer.dragOver;
+        if (!type) return;
+        ctx.save(); ctx.globalAlpha = .62;
+        var fake = makeNode('GHOST', type, 0, 0);
+        fake.nx = pointer.x / width; fake.ny = pointer.y / height;
+        drawNode(fake); ctx.restore();
+    }
+    function drawScan() {
+        if (!playing) return;
+        var cx = width * .5, cy = height * .5;
+        var ang = (time * .00035) % (Math.PI * 2);
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
+        var grad = ctx.createLinearGradient(0, 0, width * .6, 0);
+        grad.addColorStop(0, 'rgba(104,142,204,0)'); grad.addColorStop(1, 'rgba(104,142,204,.08)');
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, width * .6, -.22, .22); ctx.closePath();
+        ctx.fillStyle = grad; ctx.fill(); ctx.restore();
+    }
+    function draw() {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+        ctx.save(); ctx.translate(pan.x, pan.y); ctx.scale(zoom, zoom);
+        drawBaseMap();
+        drawScan();
+        drawLinks();
+        nodes.forEach(drawNode);
+        drawGhost();
+        ctx.restore();
+    }
+    function frame(ts) {
+        if (!lastFrame) lastFrame = ts;
+        var delta = Math.min(60, ts - lastFrame); lastFrame = ts;
+        if (playing) time += delta;
+        draw();
+        requestAnimationFrame(frame);
+    }
+
+    /* ---------------------------------- Resize ---------------------------------- */
+    function resize() {
+        var r = wrap.getBoundingClientRect();
+        width = Math.max(320, r.width); height = Math.max(260, r.height);
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+        canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
+        draw();
+    }
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(wrap);
+    else window.addEventListener('resize', resize);
+
+    /* ---------------------------------- Interactions ---------------------------------- */
+    function setMode(m) {
+        mode = m; pendingLink = null;
+        syncModeButtons();
+        document.getElementById('modeHint').textContent = MODE_HINTS[m];
+        canvas.classList.toggle('mode-connect', m === 'connect');
+        canvas.classList.toggle('mode-erase', m === 'erase');
+    }
+    function syncModeButtons() {
+        Array.prototype.forEach.call(document.querySelectorAll('.mode-btn'), function (b) {
+            b.classList.toggle('active', b.getAttribute('data-mode') === mode);
+        });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.mode-btn'), function (b) {
+        b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); });
+    });
+    function addNodeAt(type, p) {
+        var n = makeNode(nextId(type), type, clamp(p.x / width, .02, .98), clamp(p.y / height, .02, .96));
+        nodes.push(n);
+        selected = { kind: 'node', id: n.id };
+        log(TYPES[type].label + ' ' + n.id + ' placed at ' + fmt(n.nx * 100, 0) + '/' + fmt(n.ny * 100, 0), 'ok');
+        toast(n.id + ' added to network', 'good');
+        renderSelection(); updateStats();
+        return n;
+    }
+    canvas.addEventListener('dragover', function (e) {
+        e.preventDefault(); e.dataTransfer.dropEffect = 'copy';
+        var w = screenToWorld(e.clientX, e.clientY);
+        pointer.x = w.x; pointer.y = w.y;
+        pointer.inside = true;
+        pointer.dragOver = dragType || 'meter';
+    });
+    canvas.addEventListener('dragleave', function () { pointer.dragOver = null; pointer.inside = false; });
+    canvas.addEventListener('drop', function (e) {
+        e.preventDefault();
+        var type = e.dataTransfer.getData('application/x-gis-asset') || e.dataTransfer.getData('text/plain') || dragType;
+        pointer.dragOver = null; dragType = null;
+        if (TYPES[type]) addNodeAt(type, screenToWorld(e.clientX, e.clientY));
+    });
+
+    canvas.addEventListener('pointerdown', function (e) {
+        var p = screenToWorld(e.clientX, e.clientY);
+        canvas.setPointerCapture(e.pointerId);
+        if (armedType) { addNodeAt(armedType, p); return; }
+        var n = hitNode(p);
+        if (mode === 'erase') {
+            if (n) { removeNode(n); return; }
+            var l0 = hitLink(p); if (l0) { removeLink(l0); return; }
+            return;
+        }
+        if (mode === 'connect') {
+            if (!n) { pendingLink = null; log('Connection cancelled', 'info'); return; }
+            if (!pendingLink) { pendingLink = n.id; selected = { kind: 'node', id: n.id }; log('Source ' + n.id + ' selected — choose a target asset', 'info'); }
+            else if (pendingLink === n.id) { pendingLink = null; log('Connection cancelled', 'info'); }
+            else {
+                var exists = links.some(function (l) { return (l.a === pendingLink && l.b === n.id) || (l.b === pendingLink && l.a === n.id); });
+                if (!exists) {
+                    var link = { id: 'L-' + (Date.now() % 100000), a: pendingLink, b: n.id, load: 40 + Math.round(Math.random() * 60), status: 'Normal', phase: Math.random() };
+                    links.push(link);
+                    log('Feeder ' + link.id + ' created: ' + link.a + ' → ' + link.b, 'ok');
+                    toast('Feeder link created', 'good');
+                    selected = { kind: 'link', id: link.id };
+                } else { log('These assets are already linked', 'warn'); toast('Link already exists', 'warn'); }
+                pendingLink = null;
+            }
+            renderSelection(); updateStats();
+            return;
+        }
+        // select mode
+        if (n) {
+            selected = { kind: 'node', id: n.id };
+            dragNode = n;
+            var np = nodePos(n);
+            dragOffset = { x: p.x - np.x, y: p.y - np.y };
+            canvas.classList.add('dragging-node');
+            renderSelection();
+        } else {
+            var l = hitLink(p);
+            selected = l ? { kind: 'link', id: l.id } : null;
+            renderSelection();
+        }
+    });
+    canvas.addEventListener('pointermove', function (e) {
+        var p = screenToWorld(e.clientX, e.clientY);
+        pointer.x = p.x; pointer.y = p.y; pointer.inside = true;
+        document.getElementById('coordChip').textContent = 'X ' + fmt(p.x / width, 2) + ' · Y ' + fmt(p.y / height, 2);
+        if (dragNode) {
+            dragNode.nx = clamp((p.x - dragOffset.x) / width, .01, .99);
+            dragNode.ny = clamp((p.y - dragOffset.y) / height, .02, .98);
+            if (selected && selected.kind === 'node') {
+                var coords = selectionArea.querySelectorAll('.info-line span');
+                if (coords.length) coords[0].nextElementSibling.textContent = fmt(dragNode.nx * 100, 1) + ' , ' + fmt(dragNode.ny * 100, 1);
+            }
+        }
+    });
+    function endPointer() { dragNode = null; canvas.classList.remove('dragging-node'); }
+    canvas.addEventListener('pointerup', endPointer);
+    canvas.addEventListener('pointercancel', endPointer);
+    canvas.addEventListener('pointerleave', function () { pointer.inside = false; });
+    canvas.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        var p = screenToWorld(e.clientX, e.clientY);
+        var factor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
+        var nz = clamp(zoom * factor, .55, 2.4);
+        var r = canvas.getBoundingClientRect();
+        var sx = e.clientX - r.left, sy = e.clientY - r.top;
+        pan.x = sx - p.x * nz; pan.y = sy - p.y * nz; zoom = nz;
+        document.getElementById('zoomLabel').textContent = Math.round(zoom * 100) + '%';
+    }, { passive: false });
+    function setZoom(z) {
+        zoom = clamp(z, .55, 2.4);
+        pan.x = (width - width * zoom) / 2; pan.y = (height - height * zoom) / 2;
+        document.getElementById('zoomLabel').textContent = Math.round(zoom * 100) + '%';
+    }
+    document.getElementById('zoomInBtn').addEventListener('click', function () { setZoom(zoom * 1.18); });
+    document.getElementById('zoomOutBtn').addEventListener('click', function () { setZoom(zoom / 1.18); });
+    document.getElementById('zoomResetBtn').addEventListener('click', function () { pan = { x: 0, y: 0 }; zoom = 1; document.getElementById('zoomLabel').textContent = '100%'; });
+
+    function removeNode(n) {
+        nodes = nodes.filter(function (x) { return x.id !== n.id; });
+        links = links.filter(function (l) { return l.a !== n.id && l.b !== n.id; });
+        if (selected && selected.id === n.id) selected = null;
+        log('Asset ' + n.id + ' erased', 'warn'); renderSelection(); updateStats();
+    }
+    function removeLink(l) {
+        links = links.filter(function (x) { return x.id !== l.id; });
+        if (selected && selected.id === l.id) selected = null;
+        log('Feeder ' + l.id + ' erased', 'warn'); renderSelection(); updateStats();
+    }
+
+    /* ---------------------------------- Toolbar actions ---------------------------------- */
+    document.getElementById('playBtn').addEventListener('click', function () {
+        playing = !playing;
+        document.getElementById('playIcon').textContent = playing ? '❚❚' : '▶';
+        document.getElementById('playLabel').textContent = playing ? 'Pause' : 'Resume';
+        var badge = document.getElementById('liveBadge');
+        badge.className = 'badge ' + (playing ? 'badge-live' : 'badge-paused');
+        badge.innerHTML = playing ? '<span class="live-dot"></span>LIVE SIMULATION' : '❚❚ SIMULATION PAUSED';
+        log(playing ? 'Live simulation resumed' : 'Live simulation paused', 'info');
+    });
+    document.getElementById('resetBtn').addEventListener('click', function () {
+        demoData(); pan = { x: 0, y: 0 }; setZoom(1); armedType = null;
+        Array.prototype.forEach.call(document.querySelectorAll('.tool-item'), function (el) { el.classList.remove('armed'); });
+        canvas.classList.remove('armed'); setMode('select'); renderSelection(); updateStats();
+        log('Demo network restored — 12 assets, 11 feeders', 'ok'); toast('Demo network restored', 'good');
+    });
+    document.getElementById('clearBtn').addEventListener('click', function () {
+        nodes = []; links = []; selected = null; pendingLink = null; armedType = null;
+        canvas.classList.remove('armed'); renderSelection(); updateStats();
+        log('Map cleared — drag assets from the toolbox to start again', 'warn'); toast('Map cleared', 'warn');
+    });
+    document.getElementById('exportBtn').addEventListener('click', function () {
+        var oldPan = pan, oldZoom = zoom, oldTime = time;
+        pan = { x: 0, y: 0 }; zoom = 1; time = 0; draw();
+        var a = document.createElement('a');
+        a.download = 'gis-network-studio.png'; a.href = canvas.toDataURL('image/png'); a.click();
+        pan = oldPan; zoom = oldZoom; time = oldTime; draw();
+        log('Map snapshot exported as PNG', 'ok'); toast('Snapshot downloaded', 'good');
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            if (armedType) { armedType = null; canvas.classList.remove('armed'); Array.prototype.forEach.call(document.querySelectorAll('.tool-item'), function (el) { el.classList.remove('armed'); }); }
+            pendingLink = null; selected = null; renderSelection();
+        }
+        if ((e.key === 'Delete' || e.key === 'Backspace') && selected && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'SELECT') {
+            e.preventDefault();
+            var obj = selected.kind === 'node' ? byId(selected.id) : links.filter(function (x) { return x.id === selected.id; })[0];
+            if (obj) { selected.kind === 'node' ? removeNode(obj) : removeLink(obj); }
+        }
+        if (e.key === '1') setMode('select');
+        if (e.key === '2') setMode('connect');
+        if (e.key === '3') setMode('erase');
+    });
+
+    /* ---------------------------------- Simulation loop ---------------------------------- */
+    setInterval(function () {
+        if (!playing || !nodes.length) return;
+        nodes.forEach(function (n) {
+            n.load = clamp(n.load + (Math.random() - .5) * Math.max(.4, n.load * .07), .1, 400);
+            if (Math.random() < .06) n.health = clamp(n.health + (Math.random() - .5) * 2, 70, 100);
+            if (n.status === 'Normal' && n.health < 85) n.status = 'Warning';
+        });
+        links.forEach(function (l) { l.load = clamp(l.load + (Math.random() - .5) * 18, 2, 300); });
+        if (Math.random() < .28) {
+            var n = nodes[Math.floor(Math.random() * nodes.length)];
+            log(n.id + ' telemetry: ' + fmt(n.load, 1) + ' kW · health ' + fmt(n.health, 1) + '%', n.status === 'Alert' ? 'alert' : n.status === 'Warning' ? 'warn' : 'ok');
+        }
+        updateStats();
+        if (selected && selected.kind === 'node') {
+            var lv = document.getElementById('fLoadVal');
+            var hv = document.getElementById('fHealthVal');
+            var sn = byId(selected.id);
+            if (lv && sn) lv.textContent = fmt(sn.load, 1) + ' kW';
+            if (hv && sn) hv.textContent = sn.health + ' %';
+        }
+    }, 1700);
+
+    /* ---------------------------------- Boot ---------------------------------- */
+    buildToolbox();
+    demoData();
+    resize();
+    updateStats();
+    renderSelection();
+    setMode('select');
+    log('GIS Network Studio ready — dummy spatial dataset synced', 'ok');
+    log('Tip: drag an asset, then use Connect (or press 2) to draw a feeder', 'info');
+    log('Live telemetry streaming every 1.7s — 12 demo assets online', 'ok');
+    requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

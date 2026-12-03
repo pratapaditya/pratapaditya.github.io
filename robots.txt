@@ -1,0 +1,6 @@
+User-Agent: *
+Allow: /
+Disallow: /api/
+
+Host: https://pratapaditya.github.io
+Sitemap: https://pratapaditya.github.io/sitemap.xml

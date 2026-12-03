@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobile App Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg1:#0f172a;--bg2:#1e293b;--accent:#ff8a3d;--phone:#111827;--screen:#f8fafc;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--card:#ffffff;}
+    *{box-sizing:border-box} body{margin:0;height:100svh;min-height:100svh;overflow:hidden;font-family:'Inter',sans-serif;background:radial-gradient(1200px 600px at 10% 10%,rgba(255,138,61,.18),transparent 50%),radial-gradient(900px 500px at 90% 90%,rgba(99,102,241,.18),transparent 55%),linear-gradient(135deg,var(--bg1),var(--bg2));color:#fff;display:flex;align-items:center;justify-content:center;padding:12px;}
+    .wrap{width:min(1100px,100%);height:100%;display:grid;grid-template-columns:1fr 360px 1fr;gap:24px;align-items:center;}
+    .info{padding:20px;} .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.65);margin-bottom:8px;}
+    h1{margin:0 0 10px;font-size:clamp(28px,4vw,42px);line-height:1.1;} .desc{color:rgba(255,255,255,.78);line-height:1.6;margin:0 0 16px;font-size:14px;}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;} .chip{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-size:12px;}
+    .hint{font-size:13px;color:rgba(255,255,255,.72);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);padding:12px 14px;border-radius:12px;}
+    .phone-shell{width:360px;max-width:100%;max-height:100%;margin:0 auto;background:linear-gradient(180deg,#1f2937,#0b1220);padding:10px;border-radius:34px;box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.08);}
+    .phone{background:var(--screen);color:var(--ink);border-radius:26px;overflow:hidden;height:min(760px, calc(100svh - 44px));max-height:100%;display:flex;flex-direction:column;position:relative;}
+    .status{height:34px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;background:#fff;border-bottom:1px solid var(--line);}
+    .notch-shutter{position:absolute;top:0;left:0;right:0;height:100%;background:linear-gradient(180deg,#0b1220 0%,#111827 45%,#1f2937 100%);color:#fff;z-index:40;transform:translateY(-100%);transition:transform .28s ease;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:0;touch-action:none;user-select:none;overflow:visible;}
+    .notch-shutter.is-dragging{transition:none;}
+    .notch-shutter-content{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:40px 24px 20px;text-align:center;}
+    .notch-shutter-content h2{margin:0;font-size:28px;line-height:1.2;font-weight:800;letter-spacing:.01em;}
+    .notch-shutter-content p{margin:0;font-size:13px;color:rgba(255,255,255,.72);}
+    .notch-handle-wrap{position:absolute;bottom:-34px;left:50%;transform:translateX(-50%);width:140px;height:34px;display:flex;align-items:flex-start;justify-content:center;padding-top:0;cursor:grab;}
+    .notch-shutter.is-dragging .notch-handle-wrap{cursor:grabbing;}
+    .notch-pill{width:132px;height:32px;background:#0b1220;border-radius:0 0 18px 18px;position:absolute;top:0;left:50%;transform:translateX(-50%);box-shadow:0 8px 16px rgba(0,0,0,.28);}
+    .notch-grip{position:relative;z-index:1;width:44px;height:5px;margin-top:18px;border-radius:999px;background:rgba(255,255,255,.55);}
+    .appbar{padding:14px 16px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;}
+    .appbar-title{font-size:16px;font-weight:700;margin:0;} .appbar-sub{font-size:11px;color:var(--muted);margin:2px 0 0;}
+    .menu-btn{width:36px;height:36px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;font-size:18px;line-height:1;color:var(--ink);}
+    .screen{flex:1;overflow:auto;padding:16px;background:linear-gradient(180deg,#f8fafc,#eef2ff);}
+    .panel{display:none;animation:fade .25s ease;} .panel.is-active{display:block;}
+    @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    .hero-card{background:linear-gradient(135deg,#111827,#334155);color:#fff;border-radius:20px;padding:18px;margin-bottom:14px;}
+    .hero-card h2{margin:0 0 6px;font-size:22px;} .hero-card p{margin:0;color:rgba(255,255,255,.8);font-size:13px;line-height:1.5;}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 4px 14px rgba(15,23,42,.03);}
+    .card h3{margin:0 0 8px;font-size:14px;} .card p,.card li{font-size:13px;color:#334155;line-height:1.5;margin:0;}
+    .list{margin:0;padding-left:18px;display:grid;gap:6px;}
+    .kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px;}
+    .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;} .kpi strong{display:block;font-size:18px;color:var(--ink);} .kpi span{font-size:11px;color:var(--muted);}
+    .bottom-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px 10px 14px;background:#fff;border-top:1px solid var(--line);}
+    .nav-btn{border:0;background:transparent;padding:8px 4px;border-radius:12px;cursor:pointer;color:var(--muted);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;}
+    .nav-btn .ico{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:#f1f5f9;font-size:14px;}
+    .nav-btn.is-active{color:var(--accent);} .nav-btn.is-active .ico{background:rgba(255,138,61,.14);color:var(--accent);}
+    .drawer{position:absolute;inset:0;background:rgba(15,23,42,.35);opacity:0;pointer-events:none;transition:.25s ease;}
+    .drawer.is-open{opacity:1;pointer-events:auto;}
+    .drawer-panel{position:absolute;top:0;left:0;bottom:0;width:260px;background:#fff;border-right:1px solid var(--line);padding:18px;transform:translateX(-100%);transition:.25s ease;}
+    .drawer.is-open .drawer-panel{transform:translateX(0);}
+    .drawer h3{margin:0 0 4px;font-size:18px;color:var(--ink);} .drawer p{margin:0 0 16px;font-size:12px;color:var(--muted);}
+    .drawer-link{width:100%;text-align:left;padding:10px 12px;margin-bottom:8px;border:1px solid var(--line);background:#fff;border-radius:12px;cursor:pointer;font-size:13px;font-weight:600;color:#334155;}
+    .drawer-link.is-active{border-color:rgba(255,138,61,.4);background:rgba(255,138,61,.08);color:#c2410c;}
+    .gallery{display:grid;grid-template-columns:1fr;gap:12px;}
+    .gallery img{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--line);background:#fff;}
+    .gallery-empty{font-size:13px;color:var(--muted);padding:18px;text-align:center;border:1px dashed var(--line);border-radius:14px;background:#fff;}
+    .app-preview{margin-bottom:12px;}
+    .app-preview img{width:100%;height:auto;display:block;border-radius:16px;border:1px solid var(--line);background:#fff;}
+    .side{padding:20px;} .side .card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);box-shadow:none;} .side .card h3{color:#fff;} .side .card p,.side .card li{color:rgba(255,255,255,.78);}
+    @media (max-width:980px){.wrap{grid-template-columns:1fr;} .info,.side{display:none;} body{padding:12px;}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="info">
+      <div class="eyebrow" id="infoCategory">Mobile App Demo</div>
+      <h1 id="infoTitle">App Demo</h1>
+      <p class="desc" id="infoDesc">Interactive mobile app dummy demo.</p>
+      <div class="chips" id="infoChips"></div>
+      <div class="hint">Use the bottom navigation or menu to swap screens. This is a dummy interactive mobile demo for presentation.</div>
+    </div>
+
+    <div class="phone-shell">
+      <div class="phone">
+        <div class="notch-shutter" id="notchShutter" aria-label="Top notch shutter">
+          <div class="notch-shutter-content">
+            <h2>Thanks for visit!</h2>
+            <p>Drag the notch up to close</p>
+          </div>
+          <div class="notch-handle-wrap" id="mobile-notch-handle" class="phone-notch">
+            <div class="notch-pill" aria-hidden="true"></div>
+            <div class="notch-grip" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="status"><span>9:41</span><span id="statusName">App</span><span>5G ▪ 100%</span></div>
+        <div class="appbar">
+          <div>
+            <p class="appbar-title" id="appTitle">Mobile App</p>
+            <p class="appbar-sub" id="appSub">Dummy demo</p>
+          </div>
+          <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+        </div>
+        <div class="screen">
+          <section class="panel is-active" data-screen="home">
+            <div class="hero-card"><h2 id="homeTitle">Welcome</h2><p id="homeDesc">App overview</p></div>
+            <div class="app-preview" id="appPreview"></div>
+            <div class="kpi-grid" id="kpis"></div>
+            <div class="card"><h3>Highlights</h3><ul class="list" id="highlights"></ul></div>
+          </section>
+          <section class="panel" data-screen="features">
+            <div class="card"><h3>Key Screens / Features</h3><ul class="list" id="features"></ul></div>
+            <div class="card"><h3>Tech Stack</h3><p id="tech"></p></div>
+          </section>
+          <section class="panel" data-screen="journey">
+            <div class="card"><h3>Process & Contribution</h3><ul class="list" id="steps"></ul></div>
+            <div class="card"><h3>Role</h3><p id="role"></p></div>
+          </section>
+          <section class="panel" data-screen="screens">
+            <div class="card"><h3>App Screens</h3><p style="margin:0;color:#64748b;font-size:12px;">Original app images and colors.</p></div>
+            <div class="gallery" id="gallery"></div>
+          </section>
+          <section class="panel" data-screen="contact">
+            <div class="card"><h3>Project Info</h3><p id="projectInfo"></p></div>
+            <div class="card"><h3>Learning</h3><p id="learning"></p></div>
+            <div class="card"><h3>Demo Note</h3><p>This is a dummy mobile app demo with swappable screens/menu for portfolio presentation.</p></div>
+          </section>
+        </div>
+        <nav class="bottom-nav" aria-label="App screens">
+          <button class="nav-btn is-active" data-target="home"><span class="ico">⌂</span><span>Home</span></button>
+          <button class="nav-btn" data-target="features"><span class="ico">▣</span><span>Features</span></button>
+          <button class="nav-btn" data-target="screens"><span class="ico">▤</span><span>Screens</span></button>
+          <button class="nav-btn" data-target="journey"><span class="ico">◷</span><span>Journey</span></button>
+          <button class="nav-btn" data-target="contact"><span class="ico">✉</span><span>Info</span></button>
+        </nav>
+        <div class="drawer" id="drawer">
+          <div class="drawer-panel">
+            <h3 id="drawerTitle">App Menu</h3>
+            <p id="drawerSub">Switch screens</p>
+            <button class="drawer-link is-active" data-target="home">Home</button>
+            <button class="drawer-link" data-target="features">Features</button>
+            <button class="drawer-link" data-target="screens">Screens</button>
+            <button class="drawer-link" data-target="journey">Journey</button>
+            <button class="drawer-link" data-target="contact">Info</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card"><h3>What this demo shows</h3><ul class="list"><li>Mobile app shell with background</li><li>Bottom navigation screen swap</li><li>Menu drawer screen swap</li><li>Project content from portfolio data</li></ul></div>
+      <div class="card"><h3>Selected Project</h3><p id="sideMeta"></p></div>
+    </div>
+  </div>
+
+<script>
+const params = new URLSearchParams(location.search);
+const slug = params.get('slug') || 'Portfolio_App';
+const name = params.get('name') || 'Mobile App';
+const configs = {
+  Portfolio_App:{category:'Mobile App',desc:'A personal professional portfolio mobile app showcasing profile, resume, portfolio, blog, contact and e-business card.',chips:['Hybrid Android','Portfolio','Personal Brand'],kpis:[['1','Developer'],['6','Key Screens'],['2013','Launch Year'],['Hybrid','App Type']],highlights:['Profile and professional summary','Portfolio and drawings showcase','Blog details and contact sharing','Digital e-business card'],features:['Profile [A brief about me]','Resume [My academic and professional summary]','Portfolio [Some of my drawings]','Blog details [My thoughts which I write]','Contact details [Get in touch with me]','My E-business card [Share to others]'],steps:['Designed app flow and screens','Developed hybrid Android app','Published and maintained the app'],role:'App Designer & Developer',tech:'Android, Hybrid',info:'Year: 05-Oct-2013 • Team: 1 • Type: Mobile App',learning:'Design, development, publish'},
+  StandNStride_App:{category:'Mobile App',desc:'An informational mobile app for a welfare NGO, enabling volunteers to share info and people to participate in social activities.',chips:['NGO','Hybrid Android','Social Impact'],kpis:[['1','Developer'],['NGO','Domain'],['2019','Year'],['Hybrid','App Type']],highlights:['Volunteer information sharing','Participation in NGO activities','Simple informational app experience'],features:['NGO information and updates','Volunteer participation flow','Event/activity awareness','Contact and engagement'],steps:['Designed information architecture','Built hybrid app screens','Published for NGO users'],role:'Full Stack developer & Designer',tech:'Android, Hybrid, Bootstrap, jQuery, D3',info:'Year: 2019 • Team: 1 • Type: Mobile App',learning:'NGO Design, Requirement gathering, system analysis'},
+  AgalBagal_App:{category:'Mobile App',desc:'A neighborhood-sharing app concept for borrowing and exchanging items with nearby people.',chips:['Community','Hybrid Android','Sharing'],kpis:[['1','Developer'],['2019','Year'],['P2P','Sharing'],['Hybrid','App Type']],highlights:['Share unused items locally','Request and borrow from neighbors','Community-driven utility'],features:['Item listing and discovery','Borrow/request flow','Neighborhood sharing concept','Contact/connect with users'],steps:['Conceptualized sharing workflow','Designed mobile UI','Developed hybrid app prototype'],role:'App Designer & Developer',tech:'Android, Hybrid',info:'Year: 2019 • Team: 1 • Type: Mobile App',learning:'Product thinking, community UX, hybrid app development'},
+  VikramShilaVaibhaw:{category:'Mobile App',desc:'A community app for residents of a village/area with updates, contacts and local information.',chips:['Community','Hybrid Android','Local Info'],kpis:[['1','Developer'],['Local','Community'],['2018','Year'],['Hybrid','App Type']],highlights:['Local community information','Contacts and updates','Simple mobile access'],features:['Community updates','Important contacts','Local information sections','Easy navigation'],steps:['Gathered community requirements','Designed simple UI','Built and published app'],role:'App Designer & Developer',tech:'Android, Hybrid',info:'Year: 2018 • Team: 1 • Type: Mobile App',learning:'Community app design, content structure, hybrid development'},
+  DesiSwari:{category:'Mobile App',desc:'A local transport/vehicle-related mobile app concept with simple access to service information.',chips:['Transport','Hybrid Android','Utility'],kpis:[['1','Developer'],['Utility','Domain'],['2017','Year'],['Hybrid','App Type']],highlights:['Transport/service information','Simple user flow','Mobile-first utility'],features:['Service listing','User-friendly information screens','Contact/details access','Quick navigation'],steps:['Identified user needs','Designed app screens','Developed hybrid app'],role:'App Designer & Developer',tech:'Android, Hybrid',info:'Year: 2017 • Team: 1 • Type: Mobile App',learning:'Utility app UX, hybrid mobile development'},
+  smartPanchayat:{category:'Mobile App',desc:'A smart governance app concept for panchayat/local administration information and citizen access.',chips:['Governance','Hybrid Android','Civic Tech'],kpis:[['1','Developer'],['Civic','Domain'],['2018','Year'],['Hybrid','App Type']],highlights:['Citizen information access','Local governance updates','Simple mobile interface'],features:['Panchayat information','Citizen service details','Updates and announcements','Contact/access screens'],steps:['Mapped citizen information needs','Designed mobile UI','Developed hybrid app'],role:'App Designer & Developer',tech:'Android, Hybrid',info:'Year: 2018 • Team: 1 • Type: Mobile App',learning:'Civic UX, information architecture, hybrid app development'}
+};
+const cfg = configs[slug] || {category:'Mobile App',desc:`Interactive dummy mobile demo for ${name}.`,chips:['Mobile','Demo','Prototype'],kpis:[['4','Screens'],['1','Demo'],['UI','Prototype'],['App','Mobile']],highlights:[name + ' overview','Interactive screen switching','Menu and bottom navigation'],features:['Home overview','Feature list','Journey/process','Project info'],steps:['Understand requirement','Design UI','Build and test'],role:'Designer & Developer',tech:'Mobile technologies',info:`Project: ${name}`,learning:'Product design and development'};
+document.title = name + ' - Mobile Demo';
+document.getElementById('infoCategory').textContent = cfg.category;
+document.getElementById('infoTitle').textContent = name;
+document.getElementById('infoDesc').textContent = cfg.desc;
+document.getElementById('statusName').textContent = name.length > 12 ? name.slice(0,12)+'…' : name;
+document.getElementById('appTitle').textContent = name;
+document.getElementById('appSub').textContent = cfg.category + ' demo';
+document.getElementById('homeTitle').textContent = name;
+document.getElementById('homeDesc').textContent = cfg.desc;
+document.getElementById('drawerTitle').textContent = name;
+document.getElementById('sideMeta').textContent = `${name} — ${cfg.info}`;
+document.getElementById('tech').textContent = cfg.tech;
+document.getElementById('role').textContent = cfg.role;
+document.getElementById('projectInfo').textContent = cfg.info;
+document.getElementById('learning').textContent = cfg.learning;
+const chips = document.getElementById('infoChips'); cfg.chips.forEach(c=>{const s=document.createElement('span');s.className='chip';s.textContent=c;chips.appendChild(s);});
+const kpis = document.getElementById('kpis'); cfg.kpis.forEach(([v,l])=>{const d=document.createElement('div');d.className='kpi';d.innerHTML=`<strong>${v}</strong><span>${l}</span>`;kpis.appendChild(d);});
+function fillList(id,items){const el=document.getElementById(id); items.forEach(t=>{const li=document.createElement('li');li.textContent=t;el.appendChild(li);});}
+fillList('highlights',cfg.highlights); fillList('features',cfg.features); fillList('steps',cfg.steps);
+const gallery = document.getElementById('gallery');
+const appPreview = document.getElementById('appPreview');
+let photos = [];
+try { photos = JSON.parse(params.get('photos') || '[]'); } catch { photos = []; }
+if (!Array.isArray(photos)) photos = [];
+photos = photos.filter(Boolean).map(p => p.startsWith('http') ? p : `https://pratapaditya.github.io${p}`);
+if (photos.length) {
+  const heroImg = document.createElement('img');
+  heroImg.src = photos[0];
+  heroImg.alt = `${name} app preview`;
+  heroImg.style.width = '100%';
+  heroImg.style.borderRadius = '16px';
+  heroImg.style.border = '1px solid var(--line)';
+  heroImg.style.background = '#fff';
+  appPreview.appendChild(heroImg);
+  photos.forEach((src, i) => { const img = document.createElement('img'); img.src = src; img.alt = `${name} screen ${i+1}`; img.loading = 'lazy'; gallery.appendChild(img); });
+} else {
+  appPreview.style.display = 'none';
+  gallery.innerHTML = '<div class="gallery-empty">No app screens available.</div>';
+}
+function showScreen(target){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('is-active',p.dataset.screen===target));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('is-active',b.dataset.target===target));
+  document.querySelectorAll('.drawer-link').forEach(b=>b.classList.toggle('is-active',b.dataset.target===target));
+  document.getElementById('drawer').classList.remove('is-open');
+}
+document.querySelectorAll('[data-target]').forEach(btn=>btn.addEventListener('click',()=>showScreen(btn.dataset.target)));
+document.getElementById('menuBtn').addEventListener('click',()=>document.getElementById('drawer').classList.add('is-open'));
+document.getElementById('drawer').addEventListener('click',(e)=>{if(e.target.id==='drawer') e.currentTarget.classList.remove('is-open');});
+
+// Top notch shutter drag
+(() => {
+  const shutter = document.getElementById('notchShutter');
+  const handle = document.getElementById('mobile-notch-handle');
+  const phone = shutter?.parentElement;
+  if (!shutter || !handle || !phone) return;
+
+  let isOpen = false;
+  let dragging = false;
+  let startY = 0;
+  let startTranslate = 0;
+  let currentTranslate = 0;
+  let moved = 0;
+
+  const closedY = () => -shutter.offsetHeight;
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  const setTranslate = (y, animate = true) => {
+    currentTranslate = y;
+    shutter.classList.toggle('is-dragging', !animate);
+    shutter.style.transform = `translateY(${y}px)`;
+  };
+  const snap = (shouldOpen) => {
+    isOpen = shouldOpen;
+    shutter.classList.remove('is-dragging');
+    shutter.style.transition = 'transform .28s ease';
+    shutter.style.transform = `translateY(${isOpen ? 0 : closedY()}px)`;
+    currentTranslate = isOpen ? 0 : closedY();
+  };
+
+  // initialize closed
+  requestAnimationFrame(() => snap(false));
+
+  const onDown = (e) => {
+    dragging = true;
+    moved = 0;
+    startY = e.clientY ?? (e.touches && e.touches[0]?.clientY) ?? 0;
+    const m = shutter.style.transform.match(/translateY\((-?\d+(?:\.\d+)?)px\)/);
+    startTranslate = m ? parseFloat(m[1]) : (isOpen ? 0 : closedY());
+    currentTranslate = startTranslate;
+    shutter.classList.add('is-dragging');
+    shutter.style.transition = 'none';
+    (e.currentTarget.setPointerCapture ? e.currentTarget.setPointerCapture(e.pointerId) : null);
+  };
+
+  const onMove = (e) => {
+    if (!dragging) return;
+    const y = e.clientY ?? (e.touches && e.touches[0]?.clientY) ?? startY;
+    const dy = y - startY;
+    moved = Math.max(moved, Math.abs(dy));
+    const next = clamp(startTranslate + dy, closedY(), 0);
+    setTranslate(next, false);
+    if (e.cancelable) e.preventDefault();
+  };
+
+  const onUp = () => {
+    if (!dragging) return;
+    dragging = false;
+    shutter.classList.remove('is-dragging');
+    if (moved < 6) { snap(!isOpen); return; }
+    const mid = closedY() / 2;
+    snap(currentTranslate > mid);
+  };
+
+  handle.addEventListener('pointerdown', onDown);
+  shutter.addEventListener('pointerdown', (e) => { if (e.target.closest('#notchHandle')) return; if (isOpen) onDown(e); });
+  window.addEventListener('pointermove', onMove, { passive: false });
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('resize', () => snap(isOpen));
+})();
+</script>
+</body>
+</html>
