@@ -38,11 +38,6 @@
             </div>
             <a href="gis-network-studio.html" class="bg-white hover:bg-[#F7F9FC] text-[#273859] border border-[#688ECC] text-xs font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer"><svg class="w-3.5 h-3.5 text-[#681347]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.5-5.5a2 2 0 010-2.8L9 6m6 12l5.5-5.5a2 2 0 000-2.8L15 6M8 14l8-4"/></svg><span>Network Studio</span></a>
             <button id="openCaseStudyModalBtn" class="bg-white hover:bg-[#F7F9FC] text-[#273859] border border-[#688ECC] text-xs font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer"><svg class="w-3.5 h-3.5 text-[#681347]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg><span>About Project</span></button>
-            <button id="toggleLiveBtn" class="bg-[#681347] hover:bg-[#520f38] text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm transition flex items-center gap-1.5 cursor-pointer">
-                <svg id="pauseIcon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6 4a1 1 0 011 1v10a1 1 0 11-2 0V5a1 1 0 011-1zm7 0a1 1 0 011 1v10a1 1 0 11-2 0V5a1 1 0 011-1z" clip-rule="evenodd"/></svg>
-                <svg id="playIcon" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" clip-rule="evenodd"/></svg>
-                <span id="toggleLiveLabel">Pause Live</span>
-            </button>
         </div>
     </header>
     <div class="bg-white border-b border-[#93ACCF]/40 px-4 lg:px-6 py-1.5 flex items-center justify-between gap-3 shrink-0 overflow-x-auto">
@@ -243,15 +238,6 @@
             var k2=document.getElementById('k2'); if(k2){ var cur=parseFloat(String(k2.textContent).replace(/[^0-9.-]/g,'')); if(!isNaN(cur)){ var delta=(Math.random()-0.5)*(cur*0.003+0.2); var nv=cur+delta; var parts=String(k2.textContent); if(parts.indexOf('₹')>-1) k2.textContent='₹ '+nv.toFixed(2)+' Cr'; else if(parts.indexOf(',')>-1) k2.textContent=fmt(nv.toFixed(0)); else k2.textContent=nv.toFixed(1); } }
             renderNotifs(); renderTable();
         }
-        document.getElementById('toggleLiveBtn').addEventListener('click',function(){
-            isLive=!isLive;
-            document.getElementById('toggleLiveLabel').textContent=isLive?'Pause Live':'Resume Live';
-            document.getElementById('pauseIcon').classList.toggle('hidden',!isLive);
-            document.getElementById('playIcon').classList.toggle('hidden',isLive);
-            var b=document.getElementById('liveStreamBadge'),dot=document.getElementById('liveDot'),txt=document.getElementById('liveStreamText');
-            if(isLive){ b.className='hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700'; dot.className='w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping'; txt.textContent='LIVE GIS FEED (2.5s)'; }
-            else { b.className='hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800'; dot.className='w-1.5 h-1.5 rounded-full bg-amber-500'; txt.textContent='LIVE FEED PAUSED'; }
-        });
         document.getElementById('zoneSelect').addEventListener('change',function(e){ currentZone=e.target.value; applyZone(currentZone); renderNotifs(); });
         document.getElementById('statusFilter').addEventListener('change',renderTable);
         var modal=document.getElementById('caseStudyModal');

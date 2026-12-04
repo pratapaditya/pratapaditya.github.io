@@ -41,11 +41,6 @@
                 <div class="h-6 w-px bg-[#93ACCF]/50"></div>
                 <div><div class="text-[9.5px] uppercase tracking-wider text-[#273859]/70 font-semibold leading-none">Block Rem.</div><div id="blockCountdown" class="text-xs font-bold font-mono-num text-[#273859] mt-0.5">07:18</div></div>
             </div>
-            <button id="toggleLiveBtn" class="bg-[#681347] hover:bg-[#520f38] text-white text-xs font-semibold px-3 py-2 rounded-lg shadow-sm transition flex items-center gap-1.5 cursor-pointer">
-                <svg id="pauseIcon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6 4a1 1 0 011 1v10a1 1 0 11-2 0V5a1 1 0 011-1zm7 0a1 1 0 011 1v10a1 1 0 11-2 0V5a1 1 0 011-1z" clip-rule="evenodd"/></svg>
-                <svg id="playIcon" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" clip-rule="evenodd"/></svg>
-                <span id="toggleLiveLabel">Pause Live</span>
-            </button>
         </div>
     </header>
     <div class="bg-white border-b border-[#93ACCF]/40 px-4 lg:px-6 py-1.5 flex items-center justify-between gap-3 shrink-0 overflow-x-auto">
@@ -239,10 +234,6 @@ function performLiveTick(){
   }
   renderDashboard();
 }
-document.getElementById('toggleLiveBtn').addEventListener('click',()=>{ isLiveRunning=!isLiveRunning; const label=document.getElementById('toggleLiveLabel'); const pauseIcon=document.getElementById('pauseIcon'); const playIcon=document.getElementById('playIcon'); const liveBadge=document.getElementById('liveStreamBadge'); const liveDot=document.getElementById('liveDot'); const liveText=document.getElementById('liveStreamText');
-  if(isLiveRunning){ label.textContent='Pause Live'; pauseIcon.classList.remove('hidden'); playIcon.classList.add('hidden'); liveBadge.className='hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700'; liveDot.className='w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping'; liveText.textContent='LIVE AUTO-FEED (2.5s)'; }
-  else { label.textContent='Resume Live'; pauseIcon.classList.add('hidden'); playIcon.classList.remove('hidden'); liveBadge.className='hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800'; liveDot.className='w-1.5 h-1.5 rounded-full bg-amber-500'; liveText.textContent='LIVE FEED PAUSED'; }
-});
 document.getElementById('feederSelect').addEventListener('change',(e)=>{ currentProfileKey=e.target.value; currentBlocks=JSON.parse(JSON.stringify(feederProfiles[currentProfileKey].blocks)); cumulativeSettlement=feederProfiles[currentProfileKey].cumulativeBase; renderDashboard(); });
 let secondsLeft=438; setInterval(()=>{ if(!isLiveRunning) return; secondsLeft=secondsLeft>0?secondsLeft-1:900; document.getElementById('blockCountdown').textContent=`${String(Math.floor(secondsLeft/60)).padStart(2,'0')}:${String(secondsLeft%60).padStart(2,'0')}`; },1000);
 setInterval(performLiveTick,2500);

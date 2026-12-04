@@ -1,18 +1,333 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Future Bridge — Design System</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>:root{--fb-purple:#5B21B6;--fb-indigo:#4338CA;--fb-teal:#14B8A6;--fb-bg:#F5F3FF;--fb-ink:#1E1B4B;--fb-muted:#6B7280;--fb-line:#DDD6FE;}body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,#FCFAFF,#F5F3FF);color:var(--fb-ink);margin:0}.font-display{font-family:'Space Grotesk',sans-serif}.card{background:#fff;border:1px solid var(--fb-line);border-radius:16px}.swatch{border-radius:14px;min-height:104px;padding:14px;display:flex;flex-direction:column;justify-content:end;color:#fff;font-weight:600}</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FutureBridge — Brand &amp; Product Design System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-canvas:#FEFEFE;--bg-surface:#FFFFFF;--bg-subtle:#F7F8FA;--ink-primary:#13202B;--ink-secondary:#5C6670;--border-hairline:rgba(17,17,17,.11);--brand-primary:#D64571;--brand-secondary:#218BB1;--brand-pulse:#E767DF;--guide-line:#D64571;--guide-zone:rgba(214,69,113,.08);--guide-x-bg:rgba(214,69,113,.14);--guide-x-border:rgba(214,69,113,.55); }
+        [data-theme="dark"] { --bg-canvas:#0E1820;--bg-surface:#16232D;--bg-subtle:#1D2D3A;--ink-primary:#F5F5F3;--ink-secondary:#A8B4BE;--border-hairline:rgba(255,255,255,.11);--guide-line:#7FD0E8;--guide-zone:rgba(127,208,232,.12);--guide-x-bg:rgba(231,103,223,.16);--guide-x-border:rgba(231,103,223,.6); }
+        body { font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background-color:var(--bg-canvas);color:var(--ink-primary);transition:background-color .35s ease,color .35s ease;overflow-x:hidden; }
+        .font-display{font-family:'Plus Jakarta Sans',sans-serif}.font-mono-code{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+        .surface-card{background-color:var(--bg-surface);border:1px solid var(--border-hairline);transition:background-color .35s ease,border-color .35s ease,transform .3s ease}
+        .subtle-panel{background-color:var(--bg-subtle);border:1px solid var(--border-hairline)}
+        .dot-matrix-bg{background-image:radial-gradient(var(--border-hairline) 1.25px,transparent 1.25px);background-size:20px 20px}
+        .stx-cover__stage{position:relative;width:100%;min-height:clamp(270px,42vw,430px);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:24px;background-color:var(--bg-surface);border:1px solid var(--border-hairline)}
+        .stx-cover__word{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;letter-spacing:-.055em;line-height:1;margin:0;padding:0 1.5rem;color:var(--ink-primary);position:relative;z-index:2;user-select:none;white-space:nowrap}
+        .stx-cover__line{display:inline-flex;align-items:baseline;position:relative}.stx-cover__ti{position:relative;display:inline-block;font-style:normal}
+        .stx-cover__dot{position:absolute;top:.14em;left:50%;transform:translateX(-50%);width:.165em;height:.165em;border-radius:999px;background-color:var(--brand-primary);box-shadow:0 0 0 2px var(--bg-surface);transition:transform .4s cubic-bezier(.16,1,.3,1),background-color .3s ease}
+        .stx-cover__ring{position:absolute;top:.045em;left:50%;transform:translateX(-50%) scale(.95);width:.355em;height:.355em;border-radius:999px;border:.022em dashed var(--brand-secondary);opacity:.85;pointer-events:none;animation:slowOrbitSpin 16s linear infinite;transition:transform .4s ease,opacity .35s ease}
+        .stx-cover__stage.is-inspecting .stx-cover__ring{transform:translateX(-50%) scale(1.22);border-style:solid;opacity:1}
+        .stx-cover__stage.is-inspecting .stx-cover__dot{transform:translateX(-50%) scale(1.18)}
+        @keyframes slowOrbitSpin{from{transform:translateX(-50%) rotate(0deg)}to{transform:translateX(-50%) rotate(360deg)}}
+        .stx-cover__guides{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:1;transition:opacity .35s ease}.stx-cover__guides.is-hidden{opacity:0}
+        .stx-cover__guide{position:absolute;left:0;right:0;height:1px;border-top:1px dashed var(--guide-line);display:flex;align-items:center;justify-content:flex-end;padding-right:16px;transition:top .25s ease}
+        .stx-cover__guide span{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--guide-line);background-color:var(--bg-surface);border:1px solid var(--border-hairline);padding:2px 8px;border-radius:999px;transform:translateY(-50%);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+        .stx-cover__guide.is-below span{transform:translateY(50%)}
+        .stx-logo__stage{position:relative;width:100%;height:clamp(340px,46vw,460px);border-radius:24px;background-color:var(--bg-surface);border:1px solid var(--border-hairline);overflow:hidden}
+        .stx-logo__layer{position:absolute;inset:0;opacity:0;pointer-events:none;transform:scale(.985);transition:opacity .4s cubic-bezier(.16,1,.3,1),transform .4s cubic-bezier(.16,1,.3,1)}.stx-logo__layer.is-on{opacity:1;pointer-events:auto;transform:scale(1)}
+        .stx-logo__lockup{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3}
+        .stx-logo__word{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;letter-spacing:-.055em;line-height:1;margin:0;color:var(--ink-primary);user-select:none;display:inline-flex;align-items:baseline}
+        .stx-logo__wl{display:inline-flex;align-items:baseline;position:relative}.stx-logo__ti{position:relative;display:inline-block}
+        .stx-logo__dot{position:absolute;top:.14em;left:50%;transform:translateX(-50%);width:.165em;height:.165em;border-radius:999px;background:#D64571}
+        .stx-logo__ink{position:absolute;border:1.5px solid var(--brand-primary);background:transparent;z-index:4;pointer-events:none;transition:all .25s ease}
+        .stx-logo__zone{position:absolute;border:1.5px dashed var(--guide-x-border);background:var(--guide-zone);z-index:2;pointer-events:none;transition:all .25s ease}
+        .stx-logo__x{position:absolute;background:var(--guide-x-bg);border:1px solid var(--guide-x-border);color:var(--brand-secondary);font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;font-style:normal;display:flex;align-items:center;justify-content:center;z-index:5;pointer-events:none;transition:all .25s ease}
+        .story-step{opacity:.34;transform:translateY(8px);transition:opacity .4s ease,transform .4s ease,border-color .3s ease}.story-step.is-active{opacity:1;transform:translateY(0)}
+        .narrative-scene{opacity:0;transform:translateY(14px);pointer-events:none;position:absolute;inset:0;transition:opacity .45s cubic-bezier(.16,1,.3,1),transform .45s cubic-bezier(.16,1,.3,1)}.narrative-scene.is-visible{opacity:1;transform:translateY(0);pointer-events:auto;position:relative}
+        #copyToast{transform:translateY(130%);opacity:0;transition:transform .3s cubic-bezier(.16,1,.3,1),opacity .25s ease}#copyToast.is-shown{transform:translateY(0);opacity:1}
+    </style>
 </head>
-<body>
-<header class="bg-white/80 backdrop-blur border-b sticky top-0 z-10" style="border-color:var(--fb-line)"><div class="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between"><div><div class="font-display font-bold text-xl" style="color:var(--fb-purple)">Future Bridge</div><div class="text-xs" style="color:var(--fb-muted)">Digital Product Design System</div></div><span class="text-xs px-3 py-1.5 rounded-full text-white" style="background:linear-gradient(135deg,var(--fb-purple),var(--fb-indigo))">DS v1.0</span></div></header>
-<main class="max-w-6xl mx-auto px-5 py-10 space-y-10">
-<section class="grid md:grid-cols-2 gap-6"><div><span class="inline-block px-3 py-1 rounded-full text-xs font-semibold mb-4" style="background:#EDE9FE;color:var(--fb-purple)">INNOVATION & STRATEGY</span><h1 class="font-display text-4xl font-bold leading-tight">Bridging ideas and products with a modern visual language.</h1><p class="mt-4" style="color:var(--fb-muted)">A flexible system for digital platforms, marketing experiences, and product interfaces with bold typography and vibrant gradients.</p></div><div class="card p-6" style="background:linear-gradient(135deg,#5B21B6,#4338CA);color:#fff"><div class="font-display text-2xl font-bold">Future-ready UI</div><p class="mt-2 text-sm opacity-90">Tokens, components, and layout patterns for fast-moving teams.</p></div></section>
-<section><h2 class="font-display text-2xl font-bold mb-4">Color Palette</h2><div class="grid grid-cols-2 md:grid-cols-5 gap-4"><div class="swatch" style="background:#5B21B6"><span>Purple</span><small>#5B21B6</small></div><div class="swatch" style="background:#4338CA"><span>Indigo</span><small>#4338CA</small></div><div class="swatch" style="background:#14B8A6"><span>Teal</span><small>#14B8A6</small></div><div class="swatch" style="background:#F5F3FF;color:#1E1B4B;border:1px solid var(--fb-line)"><span>Lavender</span><small>#F5F3FF</small></div><div class="swatch" style="background:#1E1B4B"><span>Ink</span><small>#1E1B4B</small></div></div></section>
-<section class="card p-6"><h2 class="font-display text-2xl font-bold mb-4">Components</h2><div class="flex flex-wrap gap-3"><button class="px-5 py-2.5 rounded-xl text-white font-semibold" style="background:linear-gradient(135deg,var(--fb-purple),var(--fb-indigo))">Get Started</button><button class="px-5 py-2.5 rounded-xl font-semibold border" style="border-color:var(--fb-purple);color:var(--fb-purple)">View Docs</button><span class="px-3 py-1.5 rounded-full text-sm" style="background:#CCFBF1;color:#0F766E">New</span></div></section>
-</main>
+<body class="antialiased selection:bg-[#D64571] selection:text-white">
+<div class="fixed top-0 left-0 right-0 h-[3px] z-50 pointer-events-none"><div id="scrollBar" class="h-full transition-all duration-100" style="width:0%;background:linear-gradient(90deg,#D64571,#E767DF)"></div></div>
+<header class="sticky top-0 z-40 backdrop-blur-md border-b" style="background-color:color-mix(in srgb,var(--bg-canvas) 88%,transparent);border-color:var(--border-hairline)">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2 flex items-center justify-between gap-3">
+    <a href="#top" class="flex items-center gap-3 min-w-0"><img src="https://www.futurebridge.com/wp-content/uploads/2019/07/F-logo.png" alt="FutureBridge logo" class="w-9 h-9 rounded-xl object-contain bg-white border shrink-0" style="border-color:var(--border-hairline)"><div class="min-w-0"><div class="flex items-center gap-2 flex-wrap"><span class="font-display font-bold tracking-tight text-sm sm:text-base leading-tight">FutureBridge DS</span><span class="font-mono-code text-[10px] font-semibold px-1.5 py-0.5 rounded subtle-panel">v3.2</span></div><p class="text-[11px] leading-tight truncate" style="color:var(--ink-secondary)">FutureBridge · Brand &amp; Product System</p></div></a>
+    <nav class="hidden lg:flex items-center gap-1 text-xs font-medium shrink-0" style="color:var(--ink-secondary)"><a href="#section-anatomy" class="px-3 py-1.5 rounded-full hover:opacity-100 transition">Anatomy</a><a href="#section-palette" class="px-3 py-1.5 rounded-full hover:opacity-100 transition">Palette</a><a href="#section-typography" class="px-3 py-1.5 rounded-full hover:opacity-100 transition">Typography</a><a href="#section-components" class="px-3 py-1.5 rounded-full hover:opacity-100 transition">Components</a></nav>
+    <div class="flex items-center gap-2 shrink-0"><button id="themeBtn" type="button" class="p-2 rounded-full subtle-panel hover:opacity-90 transition cursor-pointer" aria-label="Toggle Light/Dark Mode"><svg id="iconSun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg><svg id="iconMoon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg></button></div>
+  </div>
+</header>
+<section id="section-anatomy" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-16 sm:pb-24 border-b" style="border-color:var(--border-hairline)">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8"><div><div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono-code font-semibold mb-4 subtle-panel"><span class="w-2 h-2 rounded-full bg-[#D64571]"></span><span>futurebridge INTERACTIVE PVT. LTD. · IDENTITY &amp; UI SPECIFICATION</span></div><h1 class="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.06]">Future-ready insights.<br><span style="color:var(--brand-primary)">Designed to connect.</span></h1></div><div class="flex flex-wrap items-center gap-2.5"><button id="toggleGuidesBtn" type="button" class="px-4 py-2 rounded-full text-xs font-semibold text-white shadow-sm transition cursor-pointer flex items-center gap-2" style="background-color:#D64571"><span class="w-2 h-2 rounded-full bg-white"></span><span id="toggleGuidesText">Metric Guides: ON</span></button></div></div>
+  <div id="coverStage" class="stx-cover__stage dot-matrix-bg shadow-xs"><h2 id="coverWord" class="stx-cover__word" aria-label="FutureBridge" style="font-size:clamp(52px,11vw,170px);text-align:center"><span id="coverLine" class="stx-cover__line" aria-hidden="true">Future<span style="color:#D64571">Bridge</span></span></h2><div id="coverGuides" class="stx-cover__guides is-top" aria-hidden="true"><div id="guideAscender" class="stx-cover__guide" style="top:18%"><span>ascender · 0.77 em</span></div><div id="guideCapHeight" class="stx-cover__guide" style="top:24%"><span>cap-height · 0.74 em</span></div><div id="guideXHeight" class="stx-cover__guide" style="top:42%"><span>x-height · 0.54 em</span></div><div id="guideBaseline" class="stx-cover__guide is-below" style="top:76%"><span>baseline · 0.00 em</span></div><div id="guideDescender" class="stx-cover__guide is-below" style="top:88%"><span>descender · -0.22 em</span></div></div></div>
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 pt-6 border-t" style="border-color:var(--border-hairline)"><div><div class="font-mono-code text-[11px] uppercase" style="color:var(--ink-secondary)">System Release</div><div class="font-display font-bold text-base sm:text-lg mt-0.5">FutureBridge DS v1.0</div></div><div><div class="font-mono-code text-[11px] uppercase" style="color:var(--ink-secondary)">Domain Scope</div><div class="font-display font-bold text-base sm:text-lg mt-0.5">Innovation &amp; Insights Platform</div></div><div><div class="font-mono-code text-[11px] uppercase" style="color:var(--ink-secondary)">Optical Geometry</div><div class="font-display font-bold text-base sm:text-lg mt-0.5">-0.055em Tight Display</div></div><div><div class="font-mono-code text-[11px] uppercase" style="color:var(--ink-secondary)">Compliance</div><div class="font-display font-bold text-base sm:text-lg mt-0.5">WCAG 2.1 AA / AAA</div></div></div>
+</section>
+<section id="section-palette" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 border-b" style="border-color:var(--border-hairline)">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12"><div><span class="font-mono-code text-xs font-bold uppercase tracking-widest text-[#D64571]">04 — Color Architecture</span><h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight mt-2">Signature Palette &amp; Ink Scales</h2><p class="text-sm sm:text-base mt-3 max-w-2xl" style="color:var(--ink-secondary)">Click any swatch card to copy its HEX value or CSS custom property.</p></div><div class="inline-flex p-1 rounded-full subtle-panel self-start"><button type="button" data-copy-mode="hex" class="copy-mode-btn px-3.5 py-1.5 rounded-full text-xs font-semibold text-white bg-[#D64571] transition cursor-pointer">Copy HEX</button><button type="button" data-copy-mode="css" class="copy-mode-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer" style="color:var(--ink-secondary)">Copy CSS Var</button></div></div>
+  <div id="swatchGridContainer" class="space-y-10"></div>
+</section>
+<section id="section-typography" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 border-b" style="border-color:var(--border-hairline)">
+  <div class="mb-10"><span class="font-mono-code text-xs font-bold uppercase tracking-widest text-[#D64571]">03 — Typography</span><h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight mt-2">Type Scale &amp; Fonts</h2><p class="text-sm sm:text-base mt-3 max-w-2xl" style="color:var(--ink-secondary)">Plus Jakarta Sans for display, Inter for UI/body, and JetBrains Mono for code/tokens.</p></div>
+  <div class="surface-card rounded-2xl divide-y overflow-hidden" style="border-color:var(--border-hairline)">
+    <div class="p-5 sm:px-6 flex flex-col lg:flex-row lg:items-center gap-3"><div class="lg:w-52 shrink-0"><div class="font-display font-bold text-xs">Display</div><div class="font-mono-code text-[11px]" style="color:var(--ink-secondary)">48px · Plus Jakarta Sans 800</div></div><div class="font-display font-extrabold text-4xl sm:text-5xl tracking-tight">Crafted for delight</div></div>
+    <div class="p-5 sm:px-6 flex flex-col lg:flex-row lg:items-center gap-3"><div class="lg:w-52 shrink-0"><div class="font-display font-bold text-xs">Heading</div><div class="font-mono-code text-[11px]" style="color:var(--ink-secondary)">30px · Plus Jakarta Sans 700</div></div><div class="font-display font-bold text-3xl tracking-tight">Insights and experiences at scale</div></div>
+    <div class="p-5 sm:px-6 flex flex-col lg:flex-row lg:items-center gap-3"><div class="lg:w-52 shrink-0"><div class="font-display font-bold text-xs">Body</div><div class="font-mono-code text-[11px]" style="color:var(--ink-secondary)">16px · Inter 400/500</div></div><div class="text-base" style="color:var(--ink-secondary)">Clear, accessible interface copy for digital products and platforms.</div></div>
+    <div class="p-5 sm:px-6 flex flex-col lg:flex-row lg:items-center gap-3"><div class="lg:w-52 shrink-0"><div class="font-display font-bold text-xs">Mono</div><div class="font-mono-code text-[11px]" style="color:var(--ink-secondary)">13px · JetBrains Mono</div></div><div class="font-mono-code text-sm text-[#D64571]">--brand-primary: #218BB1;</div></div>
+  </div>
+</section>
+<section id="section-components" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12"><div><span class="font-mono-code text-xs font-bold uppercase tracking-widest text-[#D64571]">04 — Components &amp; Accessibility</span><h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight mt-2">Interactive State Matrix &amp; Contrast</h2></div><div class="flex flex-wrap gap-1.5 p-1.5 rounded-2xl subtle-panel self-start"><button type="button" data-ui-state="default" class="ui-state-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-[#D64571] transition cursor-pointer">Default</button><button type="button" data-ui-state="hover" class="ui-state-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer" style="color:var(--ink-secondary)">Hover</button><button type="button" data-ui-state="focus" class="ui-state-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer" style="color:var(--ink-secondary)">Focus</button><button type="button" data-ui-state="disabled" class="ui-state-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer" style="color:var(--ink-secondary)">Disabled</button></div></div>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-10">
+    <div class="lg:col-span-4 surface-card rounded-2xl p-6"><h3 class="font-display font-bold text-base mb-4">Action Primitives</h3><div class="space-y-3 mb-6"><button type="button" class="sandbox-btn w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-white bg-[#D64571] flex items-center justify-center gap-2 transition cursor-pointer">Primary Brand CTA</button><button type="button" class="sandbox-btn w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-white bg-[#D64571] flex items-center justify-center gap-2 transition cursor-pointer">Secondary Cyan Action</button><button type="button" class="sandbox-btn w-full py-2.5 px-4 rounded-xl text-xs font-semibold subtle-panel flex items-center justify-center gap-2 transition cursor-pointer">Neutral Outline</button></div></div>
+    <div class="lg:col-span-4 surface-card rounded-2xl p-6"><h3 class="font-display font-bold text-base mb-4">Form Controls</h3><div class="space-y-4"><div><label class="block text-xs font-semibold mb-1.5">Brand Handle</label><input type="text" value="futurebridge" class="sandbox-input w-full px-3.5 py-2 rounded-xl text-xs font-mono-code subtle-panel focus:outline-none transition"></div><div><label class="block text-xs font-semibold mb-1.5">Environment Endpoint</label><input type="text" value="https://api.futurebridge.com/v1" class="sandbox-input w-full px-3.5 py-2 rounded-xl text-xs font-mono-code subtle-panel focus:outline-none transition"></div></div></div>
+    <div class="lg:col-span-4 surface-card rounded-2xl p-6"><div class="flex items-center justify-between mb-4"><h3 class="font-display font-bold text-base">WCAG 2.1 Contrast Audit</h3><span id="wcagRatioText" class="font-mono-code text-xs font-bold text-[#D64571]">6.58 : 1</span></div><div class="grid grid-cols-2 gap-2.5 mb-4"><div class="p-2 rounded-xl subtle-panel flex items-center gap-2"><input id="fgPicker" type="color" value="#FEFEFE" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent"><span id="fgHex" class="font-mono-code text-[11px] font-semibold">#FEFEFE</span></div><div class="p-2 rounded-xl subtle-panel flex items-center gap-2"><input id="bgPicker" type="color" value="#218BB1" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent"><span id="bgHex" class="font-mono-code text-[11px] font-semibold">#218BB1</span></div></div><div id="wcagPreviewBox" class="p-4 rounded-xl transition-colors" style="background-color:#D64571;color:#FEFEFE"><div class="font-display font-bold text-sm">FutureBridge UI</div><p class="text-[11px] opacity-90 mt-0.5">Live luminance ratio verification across brand tokens.</p></div><div class="pt-4 mt-4 border-t flex items-center justify-between" style="border-color:var(--border-hairline)"><span id="wcagBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600">AA Normal · PASS</span><span class="font-mono-code text-[11px]" style="color:var(--ink-secondary)">4pt Base Grid</span></div></div>
+  </div>
+  <div class="surface-card rounded-2xl p-6"><div class="flex items-center justify-between mb-4"><h3 class="font-display font-bold text-sm">4pt Spatial Rhythm Tokens</h3><span class="font-mono-code text-xs" style="color:var(--ink-secondary)">Click any token to copy</span></div><div id="spatialStrip" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3"></div></div>
+</section>
+
+<section id="code" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 border-t" style="border-color:var(--border-hairline)">
+  <p class="font-mono-code text-xs font-bold uppercase tracking-widest text-[#D64571]">04 / Code Generation</p>
+  <h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight mt-2 mb-4">Design tokens in code</h2>
+  <p class="text-sm sm:text-base mb-8 max-w-2xl" style="color:var(--ink-secondary)">Generate dummy starter token files for product teams. These examples use the futurebridge Interactive palette and can be adapted for real implementations.</p>
+  <div class="surface-card rounded-2xl overflow-hidden">
+    <div class="p-3 border-b flex flex-wrap gap-2" style="border-color:var(--border-hairline);background:var(--bg-subtle)">
+      <button class="code-tab px-4 py-2 rounded-lg border text-sm font-semibold text-white" data-tab="js" style="background:#D64571;border-color:#D64571">JavaScript</button>
+      <button class="code-tab px-4 py-2 rounded-lg border text-sm font-semibold" data-tab="react" style="border-color:var(--border-hairline);color:var(--ink-secondary)">React</button>
+      <button class="code-tab px-4 py-2 rounded-lg border text-sm font-semibold" data-tab="csharp" style="border-color:var(--border-hairline);color:var(--ink-secondary)">C#</button>
+      <button class="code-tab px-4 py-2 rounded-lg border text-sm font-semibold" data-tab="java" style="border-color:var(--border-hairline);color:var(--ink-secondary)">Java</button>
+      <button id="copyCodeBtn" class="ml-auto px-4 py-2 rounded-lg text-sm font-semibold text-white" style="background:#13202B">Copy Code</button>
+    </div>
+    <div class="p-5 md:p-6 bg-[#0E1820] text-[#E6EDF7] font-mono-code text-sm leading-relaxed overflow-auto">
+<pre id="codeBlock"></pre>
+    </div>
+  </div>
+<script>
+(function(){
+  var snippets = {
+    js: "export const futureBridgeTokens = {\n  white: \"#FEFEFE\",\n  inkBlack: \"#13202B\",\n  bondiBlue: \"#218BB1\",\n  razzmatazz: \"#D64571\",\n  orchid: \"#E767DF\",\n};\n\nexport function getStatusBadge(status) {\n  return {\n    label: status,\n    background: futureBridgeTokens.razzmatazz,\n    accent: futureBridgeTokens.bondiBlue,\n  };\n}\n\nconsole.log(getStatusBadge(\"Operational\"));",
+    react: "import React from \"react\";\n\nconst tokens = {\n  white: \"#FEFEFE\",\n  inkBlack: \"#13202B\",\n  bondiBlue: \"#218BB1\",\n  razzmatazz: \"#D64571\",\n  orchid: \"#E767DF\",\n};\n\nexport function BrandButton({ children }) {\n  return (\n    <button style={{ background: tokens.razzmatazz, color: tokens.white, padding: \"12px 20px\", borderRadius: 12 }}>\n      {children}\n    </button>\n  );\n}",
+    csharp: "public static class FutureBridgeTokens\n{\n    public const string White = \"#FEFEFE\";\n    public const string InkBlack = \"#13202B\";\n    public const string BondiBlue = \"#218BB1\";\n    public const string Razzmatazz = \"#D64571\";\n    public const string Orchid = \"#E767DF\";\n}\n\npublic class StatusBadge\n{\n    public string Label { get; set; }\n    public string Background => FutureBridgeTokens.Razzmatazz;\n    public string Accent => FutureBridgeTokens.BondiBlue;\n}",
+    java: "public class FutureBridgeTokens {\n    public static final String WHITE = \"#FEFEFE\";\n    public static final String INK_BLACK = \"#13202B\";\n    public static final String BONDI_BLUE = \"#218BB1\";\n    public static final String RAZZMATAZZ = \"#D64571\";\n    public static final String ORCHID = \"#E767DF\";\n}"
+  };
+  var active = 'js';
+  var block = document.getElementById('codeBlock');
+  function render(){ if(block) block.textContent = snippets[active] || ''; }
+  document.querySelectorAll('.code-tab').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      active = btn.dataset.tab;
+      document.querySelectorAll('.code-tab').forEach(function(b){
+        var on = b.dataset.tab === active;
+        b.style.background = on ? '#D64571' : 'transparent';
+        b.style.color = on ? '#FFFFFF' : 'var(--ink-secondary)';
+        b.style.borderColor = on ? '#D64571' : 'var(--border-hairline)';
+      });
+      render();
+    });
+  });
+  var copyBtn = document.getElementById('copyCodeBtn');
+  if(copyBtn) copyBtn.addEventListener('click', function(){ if(navigator.clipboard) navigator.clipboard.writeText(snippets[active]||''); });
+  render();
+})();
+</script>
+</section>
+<footer class="border-t py-8" style="border-color:var(--border-hairline)"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs"><div class="flex items-center gap-2.5" style="color:var(--ink-secondary)"><span class="font-display font-bold" style="color:var(--ink-primary)">FutureBridge</span><span>·</span><span>Enterprise Brand &amp; Product Design System</span></div><span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono-code font-medium subtle-panel" style="color:var(--ink-secondary)"><span class="w-1.5 h-1.5 rounded-full bg-[#D64571]"></span>Dummy Brand System · FutureBridge (Portfolio Showcase)</span></div></footer>
+<div id="copyToast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-full shadow-lg text-xs font-mono-code font-semibold text-white bg-[#13202B] flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sky-400"></span><span id="copyToastText">Copied to clipboard</span></div>
+<script>
+let toastTimeout=null;function copyText(value,label){const ta=document.createElement('textarea');ta.value=value;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(ta);const toast=document.getElementById('copyToast');document.getElementById('copyToastText').textContent=`Copied ${label}: ${value}`;toast.classList.add('is-shown');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>toast.classList.remove('is-shown'),2200);}
+
+const codeSnippets = {
+  js: `export const futureBridgeTokens = {
+  white: "#FEFEFE",
+  inkBlack: "#13202B",
+  bondiBlue: "#218BB1",
+  razzmatazz: "#D64571",
+  orchid: "#E767DF",
+};
+
+export function getStatusBadge(status) {
+  return {
+    label: status,
+    background: futureBridgeTokens.razzmatazz,
+    accent: futureBridgeTokens.bondiBlue,
+  };
+}
+
+console.log(getStatusBadge("Operational"));`,
+  react: `import React from "react";
+
+const tokens = {
+  white: "#FEFEFE",
+  inkBlack: "#13202B",
+  bondiBlue: "#218BB1",
+  razzmatazz: "#D64571",
+  orchid: "#E767DF",
+};
+
+export function BrandButton({ children }) {
+  return (
+    <button style={{ background: tokens.razzmatazz, color: tokens.white, padding: "12px 20px", borderRadius: 12 }}>
+      {children}
+    </button>
+  );
+}`,
+  csharp: `public static class FutureBridgeTokens
+{
+    public const string White = "#FEFEFE";
+    public const string InkBlack = "#13202B";
+    public const string BondiBlue = "#218BB1";
+    public const string Razzmatazz = "#D64571";
+    public const string Orchid = "#E767DF";
+}
+
+public class StatusBadge
+{
+    public string Label { get; set; }
+    public string Background => FutureBridgeTokens.Razzmatazz;
+    public string Accent => FutureBridgeTokens.BondiBlue;
+}`,
+  java: `public class FutureBridgeTokens {
+    public static final String WHITE = "#FEFEFE";
+    public static final String INK_BLACK = "#13202B";
+    public static final String BONDI_BLUE = "#218BB1";
+    public static final String RAZZMATAZZ = "#D64571";
+    public static final String ORCHID = "#E767DF";
+}`
+};
+
+export function getStatusBadge(status) {
+  return {
+    label: status,
+    background: futureBridgeTokens.razzmatazz,
+    accent: futureBridgeTokens.bondiBlue,
+  };
+}
+
+console.log(getStatusBadge("Operational"));`,
+  react: `import React from "react";
+
+const tokens = {
+  white: "#FEFEFE",
+  inkBlack: "#13202B",
+  bondiBlue: "#218BB1",
+  razzmatazz: "#D64571",
+  orchid: "#E767DF",
+};
+
+export function BrandButton({ children }) {
+  return (
+    <button style={{ background: tokens.razzmatazz, color: tokens.white, padding: "12px 20px", borderRadius: 12 }}>
+      {children}
+    </button>
+  );
+}`,
+  csharp: `public static class FutureBridgeTokens
+{
+    public const string White = "#FEFEFE";
+    public const string InkBlack = "#13202B";
+    public const string BondiBlue = "#218BB1";
+    public const string Razzmatazz = "#D64571";
+    public const string Orchid = "#E767DF";
+}
+
+public class StatusBadge
+{
+    public string Label { get; set; }
+    public string Background => FutureBridgeTokens.Razzmatazz;
+    public string Accent => FutureBridgeTokens.BondiBlue;
+}`,
+  java: `public class FutureBridgeTokens {
+    public static final String WHITE = "#FEFEFE";
+    public static final String INK_BLACK = "#13202B";
+    public static final String BONDI_BLUE = "#218BB1";
+    public static final String RAZZMATAZZ = "#D64571";
+    public static final String ORCHID = "#E767DF";
+}`
+};
+
+export function getStatusBadge(status) {
+  return {
+    label: status,
+    background: futureBridgeTokens.brandPrimary,
+    accent: futureBridgeTokens.brandSecondary,
+  };
+}
+
+console.log(getStatusBadge("Operational"));`,
+  react: `import React from "react";
+
+const tokens = {
+  brandPrimary: "#218BB1",
+  brandSecondary: "#D64571",
+  brandPulse: "#E767DF",
+  inkPrimary: "#13202B",
+  bgCanvas: "#FEFEFE",
+};
+
+export function BrandButton({ children }) {
+  return (
+    <button style={{ background: tokens.brandPrimary, color: "#fff", padding: "12px 20px", borderRadius: 12 }}>
+      {children}
+    </button>
+  );
+}`,
+  csharp: `public static class FutureBridgeTokens
+{
+    public const string BrandPrimary = "#218BB1";
+    public const string BrandSecondary = "#D64571";
+    public const string BrandPulse = "#E767DF";
+    public const string InkPrimary = "#13202B";
+    public const string BgCanvas = "#FEFEFE";
+}
+
+public class StatusBadge
+{
+    public string Label { get; set; }
+    public string Background => FutureBridgeTokens.BrandPrimary;
+    public string Accent => FutureBridgeTokens.BrandSecondary;
+}`,
+  java: `public class FutureBridgeTokens {
+    public static final String BRAND_PRIMARY = "#218BB1";
+    public static final String BRAND_SECONDARY = "#D64571";
+    public static final String BRAND_PULSE = "#E767DF";
+    public static final String INK_PRIMARY = "#13202B";
+    public static final String BG_CANVAS = "#FEFEFE";
+}`
+};
+let activeCodeTab = 'js';
+function renderCodeSnippet() {
+  const block = document.getElementById('codeBlock');
+  if (block) block.textContent = codeSnippets[activeCodeTab] || '';
+}
+document.querySelectorAll('.code-tab').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    activeCodeTab = btn.dataset.tab;
+    document.querySelectorAll('.code-tab').forEach((b) => {
+      const on = b.dataset.tab === activeCodeTab;
+      b.style.background = on ? '#218BB1' : 'transparent';
+      b.style.color = on ? '#FFFFFF' : 'var(--ink-secondary)';
+      b.style.borderColor = on ? '#218BB1' : 'var(--border-hairline)';
+    });
+    renderCodeSnippet();
+  });
+});
+const copyCodeBtn = document.getElementById('copyCodeBtn');
+if (copyCodeBtn) copyCodeBtn.addEventListener('click', () => copyText(codeSnippets[activeCodeTab] || '', 'Code'));
+renderCodeSnippet();
+
+function updateCoverAnatomyGuides(){const stage=document.getElementById('coverStage');const line=document.getElementById('coverLine');if(!stage||!line)return;const stageRect=stage.getBoundingClientRect();const lineRect=line.getBoundingClientRect();const topRel=lineRect.top-stageRect.top;const height=lineRect.height;const map=[['guideAscender',.13],['guideCapHeight',.19],['guideXHeight',.37],['guideBaseline',.80],['guideDescender',.96]];map.forEach(([id,r])=>{document.getElementById(id).style.top=`${Math.round(topRel+height*r)}px`;});}
+function updateLogoClearspaceMetrics(){const stage=document.getElementById('logoStage');const wordSpan=document.getElementById('logoSpaceSpan');const layerSpace=document.getElementById('layerSpace');if(!stage||!wordSpan||!layerSpace.classList.contains('is-on'))return;const stageRect=stage.getBoundingClientRect();const wordRect=wordSpan.getBoundingClientRect();const fs=parseFloat(getComputedStyle(wordSpan).fontSize)||120;const inkLeft=wordRect.left-stageRect.left;const inkTop=wordRect.top-stageRect.top+fs*.13;const inkWidth=wordRect.width;const inkHeight=fs*.83;const xUnit=Math.max(24,Math.round(fs*.54));const set=(id,l,t,w,h)=>{const e=document.getElementById(id);e.style.left=`${l}px`;e.style.top=`${t}px`;e.style.width=`${w}px`;e.style.height=`${h}px`;};set('logoInkBox',inkLeft,inkTop,inkWidth,inkHeight);set('logoZoneBox',inkLeft-xUnit,inkTop-xUnit,inkWidth+xUnit*2,inkHeight+xUnit*2);const midY=inkTop+inkHeight/2-xUnit/2;const midX=inkLeft+inkWidth/2-xUnit/2;set('logoXLeft',inkLeft-xUnit,midY,xUnit,xUnit);set('logoXRight',inkLeft+inkWidth,midY,xUnit,xUnit);set('logoXTop',midX,inkTop-xUnit,xUnit,xUnit);set('logoXBottom',midX,inkTop+inkHeight,xUnit,xUnit);document.getElementById('inkDimReadout').textContent=`${Math.round(inkWidth)} × ${Math.round(inkHeight)} px`;document.getElementById('xUnitReadout').textContent=`${xUnit} px`;}
+let guidesVisible=true;document.getElementById('toggleGuidesBtn').addEventListener('click',()=>{guidesVisible=!guidesVisible;document.getElementById('coverGuides').classList.toggle('is-hidden',!guidesVisible);document.getElementById('toggleGuidesText').textContent=guidesVisible?'Metric Guides: ON':'Metric Guides: OFF';});
+let inspectingOrbit=false;document.getElementById('inspectOrbitBtn').addEventListener('click',()=>{inspectingOrbit=!inspectingOrbit;document.getElementById('coverStage').classList.toggle('is-inspecting',inspectingOrbit);document.getElementById('inspectOrbitText').textContent=inspectingOrbit?'Reset Optical Dot':'Inspect Optical Dot';});
+document.querySelectorAll('.logo-mode-btn').forEach((btn)=>{btn.addEventListener('click',()=>{const mode=btn.dataset.logoMode;document.querySelectorAll('.logo-mode-btn').forEach((b)=>{const on=b.dataset.logoMode===mode;b.style.backgroundColor=on?'#218BB1':'transparent';b.style.color=on?'#FFFFFF':'var(--ink-secondary)';});document.querySelectorAll('.stx-logo__layer').forEach((layer)=>layer.classList.toggle('is-on',layer.classList.contains(`is-${mode}`)));if(mode==='space')requestAnimationFrame(updateLogoClearspaceMetrics);});});
+window.addEventListener('scroll',()=>{const top=window.scrollY;const max=document.documentElement.scrollHeight-window.innerHeight;document.getElementById('scrollBar').style.width=`${max>0?(top/max)*100:0}%`;},{passive:true});
+let copyFormat='hex';const paletteGroups=[{title:'FutureBridge Signature & Accent Tokens',swatches:[{name:'White',css:'--bg-surface',hex:'#FEFEFE',dark:true},{name:'Ink Black',css:'--ink-primary',hex:'#13202B',dark:false},{name:'Bondi Blue',css:'--brand-primary',hex:'#218BB1',dark:false},{name:'Razzmatazz',css:'--brand-secondary',hex:'#D64571',dark:false},{name:'Orchid',css:'--brand-pulse',hex:'#E767DF',dark:false}]},{title:'Supporting Neutrals',swatches:[{name:'Canvas',css:'--bg-canvas',hex:'#FEFEFE',dark:true},{name:'Soft Mist',css:'--bg-subtle',hex:'#F7F8FA',dark:true},{name:'Muted Ink',css:'--ink-secondary',hex:'#5C6670',dark:false},{name:'Deep Slate',css:'--deep-slate',hex:'#1D2D3A',dark:false},{name:'Night',css:'--night',hex:'#0E1820',dark:false}]}];
+function renderSwatches(){const container=document.getElementById('swatchGridContainer');container.innerHTML=paletteGroups.map((grp)=>`<div><h3 class="font-display font-bold text-base mb-4">${grp.title}</h3><div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">${grp.swatches.map((s)=>`<button type="button" data-hex="${s.hex}" data-css="var(${s.css})" class="swatch-card group text-left surface-card rounded-2xl overflow-hidden hover:-translate-y-1 transition-all cursor-pointer"><div class="h-24 w-full p-3 flex items-end justify-between" style="background-color:${s.hex}"><span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded ${s.dark?'bg-black/10 text-black':'bg-white/20 text-white'} opacity-0 group-hover:opacity-100 transition-opacity">COPY</span></div><div class="p-3.5"><div class="font-display font-bold text-xs">${s.name}</div><div class="font-mono-code text-[11px] mt-0.5" style="color:var(--ink-secondary)">${s.hex}</div></div></button>`).join('')}</div></div>`).join('');document.querySelectorAll('.swatch-card').forEach((card)=>card.addEventListener('click',()=>copyText(copyFormat==='hex'?card.dataset.hex:card.dataset.css,copyFormat.toUpperCase())));} 
+document.querySelectorAll('.copy-mode-btn').forEach((btn)=>btn.addEventListener('click',()=>{copyFormat=btn.dataset.copyMode;document.querySelectorAll('.copy-mode-btn').forEach((b)=>{const on=b.dataset.copyMode===copyFormat;b.style.backgroundColor=on?'#218BB1':'transparent';b.style.color=on?'#FFFFFF':'var(--ink-secondary)';});}));
+document.querySelectorAll('.ui-state-btn').forEach((btn)=>btn.addEventListener('click',()=>{const state=btn.dataset.uiState;document.querySelectorAll('.ui-state-btn').forEach((b)=>{const on=b.dataset.uiState===state;b.style.backgroundColor=on?'#218BB1':'transparent';b.style.color=on?'#FFFFFF':'var(--ink-secondary)';});document.querySelectorAll('.sandbox-btn').forEach((b)=>{b.disabled=state==='disabled';b.style.opacity=state==='disabled'?'0.45':'1';b.style.transform=state==='hover'?'translateY(-2px)':'';b.style.boxShadow=state==='focus'?'0 0 0 3px rgba(214,69,113,.35)':'';});document.querySelectorAll('.sandbox-input').forEach((inp)=>{inp.disabled=state==='disabled';inp.style.opacity=state==='disabled'?'0.5':'1';inp.style.boxShadow=state==='focus'?'0 0 0 3px rgba(214,69,113,.30)':'';});}));
+const spaceUnits=[4,8,12,16,24,32,48,64];document.getElementById('spatialStrip').innerHTML=spaceUnits.map((px,i)=>`<button type="button" data-space="${px}px" class="space-chip surface-card p-3 rounded-xl text-left hover:border-[#D64571] transition cursor-pointer"><div class="font-mono-code text-[10px]" style="color:var(--ink-secondary)">space-${i+1}</div><div class="font-mono-code text-sm font-bold mt-0.5">${px}px</div><div class="mt-2 h-1.5 rounded-full bg-[#D64571]" style="width:${Math.min(100,(px/64)*100)}%"></div></button>`).join('');document.querySelectorAll('.space-chip').forEach((chip)=>chip.addEventListener('click',()=>copyText(chip.dataset.space,'Spacing Unit')));
+function getLuminance(hex){const num=parseInt(hex.replace('#',''),16);const [r,g,b]=[(num>>16)&255,(num>>8)&255,num&255].map((v)=>{const s=v/255;return s<=0.03928?s/12.92:Math.pow((s+0.055)/1.055,2.4);});return 0.2126*r+0.7152*g+0.0722*b;}
+function updateWcagAudit(){const fg=document.getElementById('fgPicker').value;const bg=document.getElementById('bgPicker').value;document.getElementById('fgHex').textContent=fg.toUpperCase();document.getElementById('bgHex').textContent=bg.toUpperCase();const box=document.getElementById('wcagPreviewBox');box.style.color=fg;box.style.backgroundColor=bg;const l1=getLuminance(fg),l2=getLuminance(bg);const ratio=(Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);document.getElementById('wcagRatioText').textContent=`${ratio.toFixed(2)} : 1`;const badge=document.getElementById('wcagBadge');if(ratio>=4.5){badge.textContent=ratio>=7?'AAA Normal · PASS':'AA Normal · PASS';badge.className='px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600';}else{badge.textContent='AA Contrast · FAIL';badge.className='px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-600';}}
+document.getElementById('fgPicker').addEventListener('input',updateWcagAudit);document.getElementById('bgPicker').addEventListener('input',updateWcagAudit);
+document.getElementById('themeBtn').addEventListener('click',()=>{const isDark=document.documentElement.getAttribute('data-theme')==='dark';if(isDark){document.documentElement.removeAttribute('data-theme');document.getElementById('iconSun').classList.add('hidden');document.getElementById('iconMoon').classList.remove('hidden');}else{document.documentElement.setAttribute('data-theme','dark');document.getElementById('iconSun').classList.remove('hidden');document.getElementById('iconMoon').classList.add('hidden');}requestAnimationFrame(()=>{updateCoverAnatomyGuides();updateLogoClearspaceMetrics();});});
+document.getElementById('exportJsonBtn')?.addEventListener('click',()=>copyText(JSON.stringify({organization:'FutureBridge',designSystem:'FutureBridge DS v1.0',tokens:{white:'#FEFEFE',inkBlack:'#13202B',bondiBlue:'#218BB1',razzmatazz:'#D64571',orchid:'#E767DF',fontDisplay:'Plus Jakarta Sans',fontBody:'Inter',fontMono:'JetBrains Mono',spatialBasePx:4}},null,2),'FutureBridge DS JSON'));
+window.addEventListener('resize',()=>{updateCoverAnatomyGuides();updateLogoClearspaceMetrics();});
+
+
+window.addEventListener('DOMContentLoaded',()=>{renderSwatches();updateWcagAudit();updateCoverAnatomyGuides();updateLogoClearspaceMetrics();if(document.fonts&&document.fonts.ready){document.fonts.ready.then(()=>{updateCoverAnatomyGuides();updateLogoClearspaceMetrics();});}});
+</script>
 </body>
 </html>

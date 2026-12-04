@@ -78,10 +78,108 @@
   </div>
   <div class="surface-card rounded-2xl p-6"><div class="flex items-center justify-between mb-4"><h3 class="font-display font-bold text-sm">4pt Spatial Rhythm Tokens</h3><span class="font-mono-code text-xs" style="color:var(--ink-secondary)">Click any token to copy</span></div><div id="spatialStrip" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3"></div></div>
 </section>
+
+<section id="code" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 border-t" style="border-color:var(--border-hairline)">
+  <p class="font-mono-code text-xs font-bold uppercase tracking-widest text-violet-600">04 / Code Generation</p>
+  <h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight mt-2 mb-4">Design tokens in code</h2>
+  <p class="text-sm sm:text-base mb-8 max-w-2xl" style="color:var(--ink-secondary)">Generate dummy starter token files for product teams. These examples use the Cheers Interactive palette and can be adapted for real implementations.</p>
+  <div class="surface-card rounded-2xl overflow-hidden">
+    <div class="p-3 border-b flex flex-wrap gap-2" style="border-color:var(--border-hairline);background:var(--bg-subtle)">
+      <button class="code-tab px-4 py-2 rounded-lg border text-sm font-semibold text-white" data-tab="js" style="background:#6D28D9;border-color:#6D28D9">JavaScript</button>
+      <button class="code-tab px-4 py-2 rounded-lg border text-sm font-semibold" data-tab="react" style="border-color:var(--border-hairline);color:var(--ink-secondary)">React</button>
+      <button class="code-tab px-4 py-2 rounded-lg border text-sm font-semibold" data-tab="csharp" style="border-color:var(--border-hairline);color:var(--ink-secondary)">C#</button>
+      <button class="code-tab px-4 py-2 rounded-lg border text-sm font-semibold" data-tab="java" style="border-color:var(--border-hairline);color:var(--ink-secondary)">Java</button>
+      <button id="copyCodeBtn" class="ml-auto px-4 py-2 rounded-lg text-sm font-semibold text-white" style="background:#111111">Copy Code</button>
+    </div>
+    <div class="p-5 md:p-6 bg-[#0D0E12] text-[#E6EDF7] font-mono-code text-sm leading-relaxed overflow-auto">
+<pre id="codeBlock"></pre>
+    </div>
+  </div>
+</section>
 <footer class="border-t py-8" style="border-color:var(--border-hairline)"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs"><div class="flex items-center gap-2.5" style="color:var(--ink-secondary)"><span class="font-display font-bold" style="color:var(--ink-primary)">Cheers Interactive Pvt. Ltd.</span><span>·</span><span>Enterprise Brand &amp; Product Design System</span></div><span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono-code font-medium subtle-panel" style="color:var(--ink-secondary)"><span class="w-1.5 h-1.5 rounded-full bg-violet-600"></span>Dummy Brand System · Cheers Interactive Pvt. Ltd. (Portfolio Showcase)</span></div></footer>
 <div id="copyToast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-full shadow-lg text-xs font-mono-code font-semibold text-white bg-[#111111] flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sky-400"></span><span id="copyToastText">Copied to clipboard</span></div>
 <script>
 let toastTimeout=null;function copyText(value,label){const ta=document.createElement('textarea');ta.value=value;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(ta);const toast=document.getElementById('copyToast');document.getElementById('copyToastText').textContent=`Copied ${label}: ${value}`;toast.classList.add('is-shown');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>toast.classList.remove('is-shown'),2200);}
+
+const codeSnippets = {
+  js: `export const cheersInteractiveTokens = {
+  brandPrimary: "#6D28D9",
+  brandSecondary: "#0284C7",
+  brandPulse: "#E11D48",
+  inkPrimary: "#111111",
+  bgCanvas: "#FAF9F6",
+};
+
+export function getStatusBadge(status) {
+  return {
+    label: status,
+    background: cheersInteractiveTokens.brandPrimary,
+    accent: cheersInteractiveTokens.brandSecondary,
+  };
+}
+
+console.log(getStatusBadge("Operational"));`,
+  react: `import React from "react";
+
+const tokens = {
+  brandPrimary: "#6D28D9",
+  brandSecondary: "#0284C7",
+  brandPulse: "#E11D48",
+  inkPrimary: "#111111",
+  bgCanvas: "#FAF9F6",
+};
+
+export function BrandButton({ children }) {
+  return (
+    <button style={{ background: tokens.brandPrimary, color: "#fff", padding: "12px 20px", borderRadius: 12 }}>
+      {children}
+    </button>
+  );
+}`,
+  csharp: `public static class CheersInteractiveTokens
+{
+    public const string BrandPrimary = "#6D28D9";
+    public const string BrandSecondary = "#0284C7";
+    public const string BrandPulse = "#E11D48";
+    public const string InkPrimary = "#111111";
+    public const string BgCanvas = "#FAF9F6";
+}
+
+public class StatusBadge
+{
+    public string Label { get; set; }
+    public string Background => CheersInteractiveTokens.BrandPrimary;
+    public string Accent => CheersInteractiveTokens.BrandSecondary;
+}`,
+  java: `public class CheersInteractiveTokens {
+    public static final String BRAND_PRIMARY = "#6D28D9";
+    public static final String BRAND_SECONDARY = "#0284C7";
+    public static final String BRAND_PULSE = "#E11D48";
+    public static final String INK_PRIMARY = "#111111";
+    public static final String BG_CANVAS = "#FAF9F6";
+}`
+};
+let activeCodeTab = 'js';
+function renderCodeSnippet() {
+  const block = document.getElementById('codeBlock');
+  if (block) block.textContent = codeSnippets[activeCodeTab] || '';
+}
+document.querySelectorAll('.code-tab').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    activeCodeTab = btn.dataset.tab;
+    document.querySelectorAll('.code-tab').forEach((b) => {
+      const on = b.dataset.tab === activeCodeTab;
+      b.style.background = on ? '#6D28D9' : 'transparent';
+      b.style.color = on ? '#FFFFFF' : 'var(--ink-secondary)';
+      b.style.borderColor = on ? '#6D28D9' : 'var(--border-hairline)';
+    });
+    renderCodeSnippet();
+  });
+});
+const copyCodeBtn = document.getElementById('copyCodeBtn');
+if (copyCodeBtn) copyCodeBtn.addEventListener('click', () => copyText(codeSnippets[activeCodeTab] || '', 'Code'));
+renderCodeSnippet();
+
 function updateCoverAnatomyGuides(){const stage=document.getElementById('coverStage');const line=document.getElementById('coverLine');if(!stage||!line)return;const stageRect=stage.getBoundingClientRect();const lineRect=line.getBoundingClientRect();const topRel=lineRect.top-stageRect.top;const height=lineRect.height;const map=[['guideAscender',.13],['guideCapHeight',.19],['guideXHeight',.37],['guideBaseline',.80],['guideDescender',.96]];map.forEach(([id,r])=>{document.getElementById(id).style.top=`${Math.round(topRel+height*r)}px`;});}
 function updateLogoClearspaceMetrics(){const stage=document.getElementById('logoStage');const wordSpan=document.getElementById('logoSpaceSpan');const layerSpace=document.getElementById('layerSpace');if(!stage||!wordSpan||!layerSpace.classList.contains('is-on'))return;const stageRect=stage.getBoundingClientRect();const wordRect=wordSpan.getBoundingClientRect();const fs=parseFloat(getComputedStyle(wordSpan).fontSize)||120;const inkLeft=wordRect.left-stageRect.left;const inkTop=wordRect.top-stageRect.top+fs*.13;const inkWidth=wordRect.width;const inkHeight=fs*.83;const xUnit=Math.max(24,Math.round(fs*.54));const set=(id,l,t,w,h)=>{const e=document.getElementById(id);e.style.left=`${l}px`;e.style.top=`${t}px`;e.style.width=`${w}px`;e.style.height=`${h}px`;};set('logoInkBox',inkLeft,inkTop,inkWidth,inkHeight);set('logoZoneBox',inkLeft-xUnit,inkTop-xUnit,inkWidth+xUnit*2,inkHeight+xUnit*2);const midY=inkTop+inkHeight/2-xUnit/2;const midX=inkLeft+inkWidth/2-xUnit/2;set('logoXLeft',inkLeft-xUnit,midY,xUnit,xUnit);set('logoXRight',inkLeft+inkWidth,midY,xUnit,xUnit);set('logoXTop',midX,inkTop-xUnit,xUnit,xUnit);set('logoXBottom',midX,inkTop+inkHeight,xUnit,xUnit);document.getElementById('inkDimReadout').textContent=`${Math.round(inkWidth)} × ${Math.round(inkHeight)} px`;document.getElementById('xUnitReadout').textContent=`${xUnit} px`;}
 let guidesVisible=true;document.getElementById('toggleGuidesBtn').addEventListener('click',()=>{guidesVisible=!guidesVisible;document.getElementById('coverGuides').classList.toggle('is-hidden',!guidesVisible);document.getElementById('toggleGuidesText').textContent=guidesVisible?'Metric Guides: ON':'Metric Guides: OFF';});
@@ -97,8 +195,10 @@ function getLuminance(hex){const num=parseInt(hex.replace('#',''),16);const [r,g
 function updateWcagAudit(){const fg=document.getElementById('fgPicker').value;const bg=document.getElementById('bgPicker').value;document.getElementById('fgHex').textContent=fg.toUpperCase();document.getElementById('bgHex').textContent=bg.toUpperCase();const box=document.getElementById('wcagPreviewBox');box.style.color=fg;box.style.backgroundColor=bg;const l1=getLuminance(fg),l2=getLuminance(bg);const ratio=(Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);document.getElementById('wcagRatioText').textContent=`${ratio.toFixed(2)} : 1`;const badge=document.getElementById('wcagBadge');if(ratio>=4.5){badge.textContent=ratio>=7?'AAA Normal · PASS':'AA Normal · PASS';badge.className='px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600';}else{badge.textContent='AA Contrast · FAIL';badge.className='px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-600';}}
 document.getElementById('fgPicker').addEventListener('input',updateWcagAudit);document.getElementById('bgPicker').addEventListener('input',updateWcagAudit);
 document.getElementById('themeBtn').addEventListener('click',()=>{const isDark=document.documentElement.getAttribute('data-theme')==='dark';if(isDark){document.documentElement.removeAttribute('data-theme');document.getElementById('iconSun').classList.add('hidden');document.getElementById('iconMoon').classList.remove('hidden');}else{document.documentElement.setAttribute('data-theme','dark');document.getElementById('iconSun').classList.remove('hidden');document.getElementById('iconMoon').classList.add('hidden');}requestAnimationFrame(()=>{updateCoverAnatomyGuides();updateLogoClearspaceMetrics();});});
-document.getElementById('exportJsonBtn').addEventListener('click',()=>copyText(JSON.stringify({organization:'Cheers Interactive Pvt. Ltd.',designSystem:'Cheers DS v3.2.0',tokens:{brandPrimary:'#6D28D9',brandSecondary:'#0284C7',brandPulse:'#E11D48',fontDisplay:'Plus Jakarta Sans',fontBody:'Inter',fontMono:'JetBrains Mono',spatialBasePx:4}},null,2),'Cheers DS JSON'));
+document.getElementById('exportJsonBtn')?.addEventListener('click',()=>copyText(JSON.stringify({organization:'Cheers Interactive Pvt. Ltd.',designSystem:'Cheers DS v3.2.0',tokens:{brandPrimary:'#6D28D9',brandSecondary:'#0284C7',brandPulse:'#E11D48',fontDisplay:'Plus Jakarta Sans',fontBody:'Inter',fontMono:'JetBrains Mono',spatialBasePx:4}},null,2),'Cheers DS JSON'));
 window.addEventListener('resize',()=>{updateCoverAnatomyGuides();updateLogoClearspaceMetrics();});
+
+
 window.addEventListener('DOMContentLoaded',()=>{renderSwatches();updateWcagAudit();updateCoverAnatomyGuides();updateLogoClearspaceMetrics();if(document.fonts&&document.fonts.ready){document.fonts.ready.then(()=>{updateCoverAnatomyGuides();updateLogoClearspaceMetrics();});}});
 </script>
 </body>

@@ -33,10 +33,10 @@
         .om-pulse{width:7px;height:7px;border-radius:50%;background:currentColor;animation:omPing 1.4s infinite}
         .om-live-pill.is-paused .om-pulse{animation:none;opacity:.6}
         @keyframes omPing{50%{opacity:.35;transform:scale(.7)}}
-        .om-body{flex:1;display:flex;min-height:0}
-        .om-palette,.om-inspector{flex:none;background:#fff;display:flex;flex-direction:column;min-height:0;overflow:hidden}
-        .om-palette{width:172px;border-right:1px solid rgba(147,172,207,.5)}
-        .om-inspector{width:236px;border-left:1px solid rgba(147,172,207,.5)}
+        .om-body{flex:1;display:flex;min-height:0;min-width:0;overflow:hidden}
+        .om-palette,.om-inspector{background:#fff;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+        .om-palette{width:172px;flex:0 0 172px;border-right:1px solid rgba(147,172,207,.5)}
+        .om-inspector{width:min(236px, 26vw);min-width:170px;flex:0 0 auto;border-left:1px solid rgba(147,172,207,.5)}
         .om-panel-head{padding:10px 11px;border-bottom:1px solid rgba(147,172,207,.45);flex:none}
         .om-panel-head strong{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#681347}
         .om-panel-head small{display:block;margin-top:3px;font-size:9.5px;color:rgba(39,56,89,.75);line-height:1.35}
@@ -147,11 +147,6 @@
             </div>
             <button id="openCaseStudyModalBtn" class="bg-white hover:bg-[#F7F9FC] text-[#273859] border border-[#688ECC] text-xs font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer"><svg class="w-3.5 h-3.5 text-[#681347]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg><span>About Project</span></button>
             <button id="openNetworkViewBtn" class="bg-white hover:bg-[#F7F9FC] text-[#681347] border border-[#681347] text-xs font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer" title="Open drag & drop meter network model"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M6.7 7.4L10.6 16M17.3 7.4L13.4 16M7 6h10"/></svg><span>Network Model</span></button>
-            <button id="toggleLiveBtn" class="bg-[#681347] hover:bg-[#520f38] text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm transition flex items-center gap-1.5 cursor-pointer">
-                <svg id="pauseIcon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6 4a1 1 0 011 1v10a1 1 0 11-2 0V5a1 1 0 011-1zm7 0a1 1 0 011 1v10a1 1 0 11-2 0V5a1 1 0 011-1z" clip-rule="evenodd"/></svg>
-                <svg id="playIcon" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" clip-rule="evenodd"/></svg>
-                <span id="toggleLiveLabel">Pause Live</span>
-            </button>
         </div>
     </header>
     <div class="bg-white border-b border-[#93ACCF]/40 px-4 lg:px-6 py-1.5 flex items-center justify-between gap-3 shrink-0 overflow-x-auto">
@@ -255,7 +250,10 @@
     <section id="networkView" class="om-app" aria-label="OMEGA meter network model">
         <div class="om-topbar">
             <div class="om-brand">
-                <span class="om-brand-mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg></span>
+                <div class="flex items-center gap-2.5 pr-1">
+                <svg class="w-9 h-9 shrink-0" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Secure Meters Logo"><path d="M58 14C78 14 93 23 92 41C91.5 48.5 89.2 55.5 86.5 61.5C94.5 58.2 101.8 53.5 108 47.5C101 73.5 78.5 94 49 95.5C44.5 95.8 40 95.3 36 94.5C41.5 92.5 46.5 89.8 50.8 86.5C32.5 85.2 17.5 76.2 11 63.5C17.8 66.8 25.2 68.8 32.8 69.5C21.5 62.5 13.8 51.8 11.2 39.2C24.5 48.2 41.5 53.5 59.5 54.2C64.2 44.5 67.5 34.5 66.8 25.5C66.2 19.5 62.5 16 58 14Z" fill="#681347"></path></svg>
+                <div class="leading-none"><div class="text-[17px] font-extrabold tracking-tight text-[#681347]">SECURE</div><div class="text-[9.5px] font-bold tracking-[0.22em] text-[#273859] uppercase mt-0.5">METERS</div></div>
+            </div>
                 <div><strong>OMEGA MIMIC · NETWORK MODEL</strong><span>Drag symbols from the left · connect ports · zoom to inspect live meter parameters</span></div>
             </div>
             <div class="om-top-actions">
@@ -409,15 +407,6 @@
             var k2=document.getElementById('k2'); if(k2){ var cur=parseFloat(String(k2.textContent).replace(/[^0-9.-]/g,'')); if(!isNaN(cur)){ var delta=(Math.random()-0.5)*(cur*0.003+0.2); var nv=cur+delta; var parts=String(k2.textContent); if(parts.indexOf('₹')>-1) k2.textContent='₹ '+nv.toFixed(2)+' Cr'; else if(parts.indexOf(',')>-1) k2.textContent=fmt(nv.toFixed(0)); else k2.textContent=nv.toFixed(1); } }
             renderNotifs(); renderTable();
         }
-        document.getElementById('toggleLiveBtn').addEventListener('click',function(){
-            isLive=!isLive;
-            document.getElementById('toggleLiveLabel').textContent=isLive?'Pause Live':'Resume Live';
-            document.getElementById('pauseIcon').classList.toggle('hidden',!isLive);
-            document.getElementById('playIcon').classList.toggle('hidden',isLive);
-            var b=document.getElementById('liveStreamBadge'),dot=document.getElementById('liveDot'),txt=document.getElementById('liveStreamText');
-            if(isLive){ b.className='hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700'; dot.className='w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping'; txt.textContent='LIVE EMS FEED (2.5s)'; }
-            else { b.className='hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800'; dot.className='w-1.5 h-1.5 rounded-full bg-amber-500'; txt.textContent='LIVE FEED PAUSED'; }
-        });
         document.getElementById('zoneSelect').addEventListener('change',function(e){ currentZone=e.target.value; applyZone(currentZone); renderNotifs(); });
         document.getElementById('statusFilter').addEventListener('change',renderTable);
         var modal=document.getElementById('caseStudyModal');
