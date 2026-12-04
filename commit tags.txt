@@ -23,3 +23,8 @@ Committed as checkpoint: responsive_v2.
 
 
 Add visiter count number in contact us page in small font at bottom. default background music on when guide tour start and stop when tour end. in Design system model page closed fast and not vertically scrolled, correct it.
+
+Tag: static-export-v1
+
+
+ Commit: 7118adc - checkpoint: static-export-v1 (GitHub Pages static export, visitor badge, responsive hero/experience polish, project cards and design-system samples). Build log files (build.log-build12.log, build-mobile.log) and reactJS-projects.lnk were left untracked/uncommitted.
