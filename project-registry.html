@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Portfolio 2026 - Project Registry</title>
+<style>
+  :root {
+    --ink: #14161a;
+    --muted: #5c6470;
+    --line: #d9dee5;
+    --soft: #f4f6f8;
+    --accent: #1f4e79;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    font-size: 10.5pt;
+    line-height: 1.45;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page { padding: 0; }
+
+  header.doc-head {
+    border-bottom: 3px solid var(--ink);
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+  }
+  .kicker {
+    font-size: 8pt;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 24pt;
+    line-height: 1.1;
+    margin: 0 0 6px;
+    letter-spacing: -.01em;
+  }
+  .subtitle { color: var(--muted); font-size: 10.5pt; margin: 0; }
+  .meta {
+    display: flex;
+    gap: 26px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    font-size: 8.5pt;
+    color: var(--muted);
+  }
+  .meta b { color: var(--ink); font-weight: 600; }
+  .meta code { font-family: Consolas, "Courier New", monospace; font-size: 8pt; }
+
+  h2 {
+    font-size: 13pt;
+    margin: 20px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+    break-after: avoid;
+  }
+  h2 .num {
+    display: inline-block;
+    min-width: 22px;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  h3 { font-size: 10.5pt; margin: 14px 0 6px; break-after: avoid; }
+  p { margin: 0 0 7px; }
+  ul, ol { margin: 0 0 8px; padding-left: 18px; }
+  li { margin-bottom: 3px; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.8pt;
+    background: var(--soft);
+    border: 1px solid #e3e7ec;
+    border-radius: 3px;
+    padding: 0 3px;
+  }
+  pre {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.2pt;
+    line-height: 1.38;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 10px 12px;
+    margin: 6px 0 10px;
+    white-space: pre;
+    break-inside: avoid;
+  }
+  pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.8pt;
+    margin: 5px 0 8px;
+  }
+  thead { display: table-header-group; }
+  th {
+    text-align: left;
+    font-size: 7.2pt;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--ink);
+    padding: 5px 6px;
+    border: 1px solid var(--ink);
+  }
+  td {
+    padding: 2.5px 5px;
+    border: 1px solid var(--line);
+    vertical-align: top;
+  }
+  tbody tr:nth-child(even) { background: #fafbfc; }
+  td.num { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; width: 22px; }
+  td.slug { font-family: Consolas, "Courier New", monospace; font-size: 7.9pt; }
+  td.link { font-family: Consolas, "Courier New", monospace; font-size: 7.6pt; color: var(--accent); word-break: break-all; }
+  .tag {
+    display: inline-block;
+    font-size: 7.2pt;
+    padding: 1px 5px;
+    border-radius: 8px;
+    background: #e8eef5;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .tag.app { background: #e7f3ec; color: #1f6b43; }
+  .tag.ds { background: #f3ecf7; color: #6a3d86; }
+  .tag.cs { background: #fdf0e3; color: #8a5314; }
+  .tag.art { background: #f7e9e9; color: #8c3939; }
+  .tag.web { background: #e8eef5; color: #1f4e79; }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .col { break-inside: avoid; }
+  .col h4 {
+    margin: 0 0 4px;
+    font-size: 8.5pt;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .col pre { font-size: 6.9pt; padding: 8px 9px; margin: 0; }
+
+  .callout {
+    background: var(--soft);
+    border-left: 3px solid var(--accent);
+    padding: 8px 12px;
+    font-size: 9pt;
+    margin: 8px 0 10px;
+  }
+  .muted { color: var(--muted); }
+  .small { font-size: 8.5pt; }
+
+  .keep { break-inside: avoid; }
+  .page-break { break-before: page; }
+
+  footer.doc-foot {
+    margin-top: 18px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    font-size: 7.5pt;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+  @page { size: A4; margin: 14mm 12mm 12mm; }
+  @media print {
+    h2 { break-after: avoid; }
+    tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="doc-head">
+    <div class="kicker">Portfolio 2026 &middot; Technical Reference</div>
+    <h1>Project Registry: File Structure, Links, Slugs &amp; IDs</h1>
+    <p class="subtitle">How projects are modeled in the Next.js portfolio: source layout, identity model, route/external links, and the three file-structure trees.</p>
+    <div class="meta">
+      <span><b>Generated:</b> 01 Dec 2026</span>
+      <span><b>Repo:</b> <code>D:\reactJS-projects\Portfolio 2026</code></span>
+      <span><b>Stack:</b> Next.js 14.2 / React 18 / TypeScript</span>
+      <span><b>Projects:</b> 36 detail records &middot; 35 cards</span>
+    </div>
+  </header>
+
+  <h2><span class="num">1</span>Where project data lives</h2>
+<pre><code>Portfolio 2026/
+├─ src/
+│  ├─ app/
+│  │  ├─ page.tsx                       # home (Work grid)
+│  │  ├─ project-description/page.tsx   # detail page, reads ?project=&lt;slug&gt;
+│  │  └─ quick-view/page.tsx            # grid, same ?project=&lt;slug&gt; links
+│  ├─ components/sections/
+│  │  ├─ Work.tsx                       # cards → detailHref
+│  │  └─ WebProjectDescription.tsx      # detail UI, demo iframe, PDF, store links
+│  └─ data/
+│     ├─ portfolio.ts                   # `projects[]` = 35 cards (slug, title, tags, image)
+│     ├─ projectDetails.json            # 36 full records (slug, photos, tech, links)
+│     └─ fileStructures.ts              # 3 file-tree definitions + getFileStructure()
+└─ public/
+   ├─ samples/*.html                    # demo iframes
+   ├─ case-studies/*.pdf                # case-study PDFs
+   └─ project/...                       # screenshots</code></pre>
+
+  <h2><span class="num">2</span>Identity, link and "id"</h2>
+  <ul>
+    <li><b>There is no <code>id</code> field</b> for projects (only <code>testimonials.ts</code> uses numeric ids). <b><code>slug</code> is the id.</b> Array index = ordinal (0&ndash;35).</li>
+    <li><b>Detail link (internal):</b> <code>/project-description?project=&lt;slug&gt;</code> &mdash; built in <code>Work.tsx:82</code> and <code>quick-view/page.tsx:210</code>.</li>
+    <li><b>External link</b> depends on category and lives in <code>projectDetails.json</code>:
+      <ul>
+        <li><b>Web:</b> <code>liveUrl</code> (mostly empty) or <code>/samples/&lt;SLUG&gt;.html</code> for ABT/SAMAST/GMBC/Tracknet/PROQ/MDAS/RAPDRP/GIS/OMEGA/DF, else <code>/samples/project-demo.html?slug=…</code></li>
+        <li><b>App:</b> <code>playStore</code></li>
+        <li><b>Design system:</b> <code>demoFile</code> (<code>/samples/design-system-*.html</code>)</li>
+        <li><b>Case study:</b> <code>pdfUrl</code> (<code>/case-studies/&lt;Name&gt;.pdf</code>)</li>
+        <li><b>Drawing:</b> image gallery only</li>
+      </ul>
+    </li>
+    <li><b><code>fileStructure</code></b> is a key into <code>fileStructureMap</code> (<code>"AspNet" | "Android" | "NG"</code>).</li>
+  </ul>
+
+  <h2 class="page-break"><span class="num">3</span>Project registry (slug &rarr; file structure &rarr; links)</h2>
+  <p class="small muted">Detail links are relative to <code>/project-description?project=</code>; external links are relative to <code>/public</code>.</p>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th><th>Slug (id)</th><th>Category</th><th>File structure</th><th>Detail link</th><th>External link</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="num">0</td><td class="slug">ABT</td><td><span class="tag web">Web</span></td><td>AspNet</td><td class="link">?project=ABT</td><td class="link">/samples/ABT.html</td></tr>
+      <tr><td class="num">1</td><td class="slug">SAMAST</td><td><span class="tag web">Web</span></td><td>AspNet</td><td class="link">?project=SAMAST</td><td class="link">/samples/SAMAST.html</td></tr>
+      <tr><td class="num">2</td><td class="slug">GMBC</td><td><span class="tag web">Web</span></td><td>AspNet</td><td class="link">?project=GMBC</td><td class="link">/samples/GMBC.html</td></tr>
+      <tr><td class="num">3</td><td class="slug">Tracknet</td><td><span class="tag web">Web</span></td><td>AspNet</td><td class="link">?project=Tracknet</td><td class="link">/samples/Tracknet.html</td></tr>
+      <tr><td class="num">4</td><td class="slug">PROQ</td><td><span class="tag web">Web</span></td><td>AspNet</td><td class="link">?project=PROQ</td><td class="link">/samples/PROQ.html</td></tr>
+      <tr><td class="num">5</td><td class="slug">MDAS</td><td><span class="tag web">Web</span></td><td>AspNet</td><td class="link">?project=MDAS</td><td class="link">/samples/MDAS.html</td></tr>
+      <tr><td class="num">6</td><td class="slug">RAPDRP</td><td><span class="tag web">Web</span></td><td>AspNet</td><td class="link">?project=RAPDRP</td><td class="link">/samples/RAPDRP.html</td></tr>
+      <tr><td class="num">7</td><td class="slug">GIS</td><td><span class="tag web">Web</span></td><td>Android</td><td class="link">?project=GIS</td><td class="link">/samples/GIS.html &middot; gis-network-studio.html</td></tr>
+      <tr><td class="num">8</td><td class="slug">OMEGA</td><td><span class="tag web">Web</span></td><td>NG</td><td class="link">?project=OMEGA</td><td class="link">/samples/OMEGA.html</td></tr>
+      <tr><td class="num">9</td><td class="slug">DF</td><td><span class="tag web">Web</span></td><td>AspNet</td><td class="link">?project=DF</td><td class="link">/samples/DF.html</td></tr>
+      <tr><td class="num">10</td><td class="slug">Secure_meter</td><td><span class="tag ds">Design system</span></td><td><i>empty</i></td><td class="link">?project=Secure_meter</td><td class="link">/samples/design-system-secure-meters.html</td></tr>
+      <tr><td class="num">11</td><td class="slug">Cheers_interctive</td><td><span class="tag ds">Design system</span></td><td><i>empty</i></td><td class="link">?project=Cheers_interctive</td><td class="link">/samples/design-system-cheers-interactive.html</td></tr>
+      <tr><td class="num">12</td><td class="slug">Future_Bridge</td><td><span class="tag ds">Design system</span></td><td><i>empty</i></td><td class="link">?project=Future_Bridge</td><td class="link">/samples/design-system-future-bridge.html</td></tr>
+      <tr><td class="num">13</td><td class="slug">Portfolio_App</td><td><span class="tag app">Mobile app</span></td><td>Android</td><td class="link">?project=Portfolio_App</td><td class="link">play.google.com/…?id=com.pratapaditya.portfolio</td></tr>
+      <tr><td class="num">14</td><td class="slug">StandNStride_App</td><td><span class="tag app">Mobile app</span></td><td>Android</td><td class="link">?project=StandNStride_App</td><td class="link">…id=com.standnstride.app</td></tr>
+      <tr><td class="num">15</td><td class="slug">AgalBagal_App</td><td><span class="tag app">Mobile app</span></td><td>Android</td><td class="link">?project=AgalBagal_App</td><td class="link">…id=com.agalbagal.app</td></tr>
+      <tr><td class="num">16</td><td class="slug">VikramShilaVaibhaw</td><td><span class="tag app">Mobile app</span></td><td>Android</td><td class="link">?project=VikramShilaVaibhaw</td><td class="link">…id=com.vikramshilavaibhaw.app</td></tr>
+      <tr><td class="num">17</td><td class="slug">DesiSwari</td><td><span class="tag app">Mobile app</span></td><td>Android</td><td class="link">?project=DesiSwari</td><td class="link">…id=com.desiswari.app</td></tr>
+      <tr><td class="num">18</td><td class="slug">smartPanchayat</td><td><span class="tag app">Mobile app</span></td><td>Android</td><td class="link">?project=smartPanchayat</td><td class="link">…id=com.smartpanchayat.app</td></tr>
+      <tr><td class="num">19</td><td class="slug">InnerVision</td><td><span class="tag art">Drawing</span></td><td><i>empty</i></td><td class="link">?project=InnerVision</td><td class="muted">&mdash;</td></tr>
+      <tr><td class="num">20</td><td class="slug">InspiredbyNature</td><td><span class="tag art">Drawing</span></td><td><i>empty</i></td><td class="link">?project=InspiredbyNature</td><td class="muted">&mdash;</td></tr>
+      <tr><td class="num">21</td><td class="slug">SecretThoughts</td><td><span class="tag art">Drawing</span></td><td><i>empty</i></td><td class="link">?project=SecretThoughts</td><td class="muted">&mdash;</td></tr>
+      <tr><td class="num">22</td><td class="slug">NatureEmbrace</td><td><span class="tag art">Drawing</span></td><td><i>empty</i></td><td class="link">?project=NatureEmbrace</td><td class="muted">&mdash;</td></tr>
+      <tr><td class="num">23</td><td class="slug">FeatherTouch</td><td><span class="tag art">Drawing</span></td><td><i>empty</i></td><td class="link">?project=FeatherTouch</td><td class="muted">&mdash;</td></tr>
+      <tr><td class="num">24</td><td class="slug">StandnstrideFoundation_Development</td><td><span class="tag web">Web</span></td><td>NG</td><td class="link">?project=…</td><td class="link">https://standnstride.org/</td></tr>
+      <tr><td class="num">25</td><td class="slug">StandnstrideFoundation_managment</td><td><span class="tag web">Web</span></td><td>Android</td><td class="link">?project=…</td><td class="muted">&mdash;</td></tr>
+      <tr><td class="num">26</td><td class="slug">StandnstrideFoundation_DesignSystem</td><td><span class="tag ds">Design system</span></td><td><i>empty</i></td><td class="link">?project=…</td><td class="link">/samples/design-system-stand-n-stride.html + 5 social links</td></tr>
+      <tr><td class="num">27</td><td class="slug">eWatchDSM</td><td><span class="tag cs">Case study</span></td><td>AspNet</td><td class="link">?project=eWatchDSM</td><td class="link">/case-studies/eWatchDSM.pdf</td></tr>
+      <tr><td class="num">28</td><td class="slug">GasMBC</td><td><span class="tag cs">Case study</span></td><td>AspNet</td><td class="link">?project=GasMBC</td><td class="link">/case-studies/GasMBC.pdf</td></tr>
+      <tr><td class="num">29</td><td class="slug">CognitionSolutions</td><td><span class="tag cs">Case study</span></td><td>AspNet</td><td class="link">?project=CognitionSolutions</td><td class="link">/case-studies/CognitionSolutions.pdf</td></tr>
+      <tr><td class="num">30</td><td class="slug">FutureBridgeWeb</td><td><span class="tag cs">Case study</span></td><td>NG</td><td class="link">?project=FutureBridgeWeb</td><td class="link">/case-studies/FutureBridgeWeb.pdf</td></tr>
+      <tr><td class="num">31</td><td class="slug">OnlineFeedbackMechanism</td><td><span class="tag cs">Case study</span></td><td>AspNet</td><td class="link">?project=…</td><td class="link">/case-studies/OnlineFeedbackMechanism.pdf</td></tr>
+      <tr><td class="num">32</td><td class="slug">PublishingHouse</td><td><span class="tag cs">Case study</span></td><td>AspNet</td><td class="link">?project=PublishingHouse</td><td class="link">/case-studies/PublishingHouse.pdf</td></tr>
+      <tr><td class="num">33</td><td class="slug">SnsPersona</td><td><span class="tag cs">Case study</span></td><td>AspNet</td><td class="link">?project=SnsPersona</td><td class="link">/case-studies/SnsPersona.pdf</td></tr>
+      <tr><td class="num">34</td><td class="slug">SnsDigitalMarketing</td><td><span class="tag cs">Case study</span></td><td>AspNet</td><td class="link">?project=…</td><td class="link">/case-studies/SnsDigitalMarketing.pdf</td></tr>
+      <tr><td class="num">35</td><td class="slug">ColorPaletteChromeExtension</td><td><span class="tag cs">Chrome extension</span></td><td>NG</td><td class="link">?project=…</td><td class="link">/case-studies/ColorPaletteChromeExtension.pdf</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="margin-top:26px"><span class="num">4</span>The three file structures (<code>fileStructures.ts</code>)</h2>
+  <div class="cols">
+    <div class="col">
+      <h4>AspNet</h4>
+<pre><code>SecureTheme/
+├─ Images/
+├─ Font/
+├─ JS/
+│  ├─ Global.js
+│  └─ Common.js
+├─ Style/
+│  ├─ Global.css
+│  ├─ Common.css
+│  └─ Form.css
+└─ Library/
+   ├─ Jquery/
+   ├─ Bootstrap/
+   └─ D3/
+Views/
+└─ Template/
+Controllers/
+Modules/
+package.json</code></pre>
+    </div>
+    <div class="col">
+      <h4>NG (Angular)</h4>
+<pre><code>app/
+├─ Angular/
+├─ Component/
+│  ├─ app.component.ts
+│  └─ app.module.ts
+├─ Assets/
+│  ├─ plugin/
+│  │  ├─ jsPLUMB.js
+│  │  ├─ fabricjs.js
+│  │  └─ D3.js
+│  └─ images/
+├─ index.html
+├─ main.ts
+└─ style.css</code></pre>
+    </div>
+    <div class="col">
+      <h4>Android</h4>
+<pre><code>Development/
+├─ Android-SDK/
+├─ Gardel-2.3/
+├─ Cordova/
+│  ├─ Plateform/
+│  │  └─ Android/
+│  │     ├─ Asset/
+│  │     ├─ Cordova/
+│  │     ├─ www/
+│  │     │  ├─ Global.css
+│  │     │  ├─ Script.css
+│  │     │  └─ index.html
+│  │     └─ build.xml
+│  └─ default.properties
+│  ├─ cordova 3.3.3.jar
+├─ config.xml
+└─ package.json</code></pre>
+    </div>
+  </div>
+  <p class="callout">Lookup: <code>getFileStructure(key)</code> returns <code>NG</code>, <code>AspNet</code>, or <code>Android</code>; <b>anything else (including <code>""</code> / <code>''</code>) silently falls back to <code>AspNet</code></b>.</p>
+
+  <h2><span class="num">5</span>Gaps worth fixing</h2>
+  <ol>
+    <li><b>No <code>id</code></b> &mdash; if you need stable ids, add <code>"id": 1…n</code> to <code>projectDetails.json</code>; slugs contain capitals/underscores and are already used as the de-facto id.</li>
+    <li><b>List vs details mismatch</b> &mdash; <code>PhotographyMultimedia</code> is in <code>portfolio.ts</code> but has no detail record; <code>Portfolio_App</code> and <code>StandnstrideFoundation_managment</code> have details but no card.</li>
+    <li><b><code>fileStructure</code> is empty for 12 records</b> (all design systems, drawings, one design system) but the UI still renders the AspNet tree because of the fallback. Set them to <code>null</code> and guard, or hide the section.</li>
+    <li><b><code>liveUrl</code> is never populated</b> for web projects, so no project has a real external site link except Stand N Stride.</li>
+    <li><b>Inconsistent naming</b> &mdash; <code>StandnstrideFoundation_DesignSystem</code> (capital S) vs <code>StandNStride_App</code>, and <code>Cheers_interctive</code> (typo) &mdash; these are slug-sensitive links.</li>
+  </ol>
+
+  <footer class="doc-foot">
+    <span>Portfolio 2026 &mdash; Project Registry</span>
+    <span>Sources: src/data/portfolio.ts &middot; src/data/projectDetails.json &middot; src/data/fileStructures.ts</span>
+  </footer>
+
+</div>
+</body>
+</html>
